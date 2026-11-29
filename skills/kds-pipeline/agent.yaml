@@ -3,6 +3,8 @@
 # Default: everything on Claude Code. To run the crew on another agent Orca
 # supports (codex, cursor, copilot, opencode and others;
 # `orca agent installed` lists the ones on this computer), change `agent`.
+# With opencode, leave every tier without `model` and `effort`: Orca can pick an
+# OpenCode model only in an existing workspace, and OpenCode takes no effort.
 agent: claude
 
 # How many workers may run at once. 1 runs every step one after another.

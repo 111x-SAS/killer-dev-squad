@@ -68,7 +68,7 @@ Orcastrator asks you; on your yes it merges the branch locally and runs the proj
 
 ## Requirements
 
-- [Orca](https://orca.dev) 1.4.272 or later, with orchestration turned on (Settings → Experimental).
+- [Orca](https://orca.dev) 1.4.282 or later, with orchestration turned on (Settings → Experimental).
 - Recommended: turn on **Resume work on restart** in Orca's settings, so workers cut by a restart or a usage limit go back to their conversations by themselves.
 - A coding agent Orca can run, installed and signed in. Claude Code is the default; `orca agent installed` lists what you have.
 - macOS or Linux for `scripts/install.sh` (on Windows, run it in WSL).
@@ -91,8 +91,10 @@ To install the whole crew at once, create the eight bots with the names in the t
 Pull the repository and run `scripts/install.sh` again. It replaces each bot's soul and skill; the first
 install keeps the soul a bot had before as `SOUL.md.bak`. Memory, items and chats are not touched.
 
-A bot picks up the new rules on its next turn. Update while the crew is idle: a job already running
-finishes under the rules it started with.
+A running bot keeps the soul and skill it started with, so after installing each one the script sends it
+a message to read both again. Run it from a terminal inside Orca: elsewhere the message cannot be sent,
+and the script prints the command to run there instead. Update while the crew is idle: a job already
+running finishes under the rules it started with.
 
 ## Before you point it at a real project
 

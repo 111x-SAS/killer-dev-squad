@@ -50,7 +50,7 @@ Pass `--environment local --run <run_id>` to every `task-create`, `task-list` an
 1. Create the Run: `orca orchestration run-create --environment local --objective "<pipeline> · <project>"`.
 2. For each step in the YAML, build its spec with `compose-spec.sh` (in this folder; run it with no
    arguments for usage), save it as `runs/<run_id>/specs/<step>.md` in your home, and create the Task with
-   `task-create --spec-file`, passing the Tasks of its `deps` in `--deps`.
+   `task-create --spec-file --task-title "<step> (<pipeline>)" --display-name "<step>"`, passing the Tasks of its `deps` in `--deps`.
    A `use: <pipeline>` entry stands for that pipeline's steps, in place. A step's `workOrder` is its work order: save that text to a file and pass it.
    For a pipeline that only reads a branch that already exists, write the range as that branch's name, not `HEAD`; the first step records the tip's commit hash in its report.
 3. Start the Tasks `task-list --ready` shows, never more at once than `parallel` in `agent.yaml`, with
@@ -61,10 +61,10 @@ Pass `--environment local --run <run_id>` to every `task-create`, `task-list` an
    - `--effort`: the tier's `effort`, only when it also has a `model`.
    Your owner chose these in that file: always pass them as written there.
    - When the run answers a question (its mail carries `orca orchestration reply --id <message id>`), pass `--for <message id>` on every start, so Orca knows an answer is still coming. When you track the job as an item, also pass `--item <n>`. A receipt that says a link failed is not a failed start.
-   - Start the first Task alone. It creates the workspace: `--worktree new-top-level --repo id:<repoId> --name kds-<run_id>`.
+   - Start the first Task alone. It creates the workspace: `--worktree new-top-level --repo id:<repoId> --name kds-<run_id> --comment "<pipeline> · read-only|writes · <run_id>"` (`writes` when the pipeline writes code). Only this start takes `--comment`.
      To work on, review or score a branch that already exists, add `--base-branch <branch>`: without it the workspace starts from the project's base branch and will not hold that work.
      Every run gets its own new workspace, read-only pipelines too: a workspace is not a change to the project, and one that other runs used holds their reports.
-   - Take the workspace's path from that start's receipt. Every later step reuses it (`--worktree id:<repoId>::<path>`); start the other ready Tasks together once you have it.
+   - Take the workspace's path from that start's receipt. Every later step reuses it (`--worktree id:<repoId>::<path>`); start the other ready Tasks together once you have it, from one shell command as `orca skills get orchestration --reference references/parallel-start.md` shows, with `--task <id> --worktree id:<repoId>::<path>` in place of its example's `--spec-file` and `new-child`.
    - Steps that write run one at a time: each depends on the one before it.
    - On the start that creates the workspace, pass `--setup skip`: each step runs the profile's setup commands itself.
 4. End your turn. Orca wakes you with each `worker_done`; on every wake, start whatever became ready.
@@ -82,7 +82,7 @@ A run can stop halfway: a worker hits its usage limit, its agent exits, Orca res
 
 1. Find the run. Your runs are the folders in `runs/` in your home; the one to resume is the newest whose Tasks are not all completed.
 2. Read its state: `orca orchestration task-list --environment local --run <run_id>` and `orca orchestration worker-list --environment local --run <run_id>`. Act only on what they show.
-3. Completed Tasks stay completed: never run a step again because you do not remember its result. Ask the worker for it instead (`orca orchestration worker-read --dispatch <dispatch_id>`).
+3. Completed Tasks stay completed: never run a step again because you do not remember its result. Read every finished Task's result at once instead: `orca orchestration task-list --environment local --run <run_id> --full --brief` (without `--brief` it also prints every spec in full).
 4. A worker that is still alive is still working: wait for it. If `worker-list` gives it a `next`, follow that.
 5. A Task whose worker is gone gets one new attempt on the same Task, in the same workspace: `worker-start --task <task_id> --retry-of <dispatch_id>` with the agent, model and effort of its tier, and the same `--for` and `--item`. Every spec tells the worker to continue from what an interrupted attempt left.
 6. Then carry on with the pipeline's steps as usual.
