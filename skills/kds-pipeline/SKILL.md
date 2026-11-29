@@ -64,7 +64,7 @@ Pass `--environment local --run <run_id>` to every `task-create`, `task-list` an
    - Start the first Task alone. It creates the workspace: `--worktree new-top-level --repo id:<repoId> --name kds-<run_id>`.
      To work on, review or score a branch that already exists, add `--base-branch <branch>`: without it the workspace starts from the project's base branch and will not hold that work.
      Every run gets its own new workspace, read-only pipelines too: a workspace is not a change to the project, and one that other runs used holds their reports.
-   - Take the workspace's path from that start's receipt. Every later step reuses it (`--worktree id:<repoId>::<path>`); start the other ready Tasks together once you have it.
+   - Take the workspace's path from that start's receipt. Every later step reuses it (`--worktree id:<repoId>::<path>`); start the other ready Tasks together once you have it, from one shell command as `orca skills get orchestration --reference references/parallel-start.md` shows, with `--task <id> --worktree id:<repoId>::<path>` in place of its example's `--spec-file` and `new-child`.
    - Steps that write run one at a time: each depends on the one before it.
    - On the start that creates the workspace, pass `--setup skip`: each step runs the profile's setup commands itself.
 4. End your turn. Orca wakes you with each `worker_done`; on every wake, start whatever became ready.
