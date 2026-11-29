@@ -91,8 +91,10 @@ To install the whole crew at once, create the eight bots with the names in the t
 Pull the repository and run `scripts/install.sh` again. It replaces each bot's soul and skill; the first
 install keeps the soul a bot had before as `SOUL.md.bak`. Memory, items and chats are not touched.
 
-A bot picks up the new rules on its next turn. Update while the crew is idle: a job already running
-finishes under the rules it started with.
+A running bot keeps the soul and skill it started with, so after installing each one the script sends it
+a message to read both again. Run it from a terminal inside Orca: elsewhere the message cannot be sent,
+and the script prints the command to run there instead. Update while the crew is idle: a job already
+running finishes under the rules it started with.
 
 ## Before you point it at a real project
 

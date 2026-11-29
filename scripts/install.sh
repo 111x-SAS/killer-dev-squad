@@ -63,4 +63,9 @@ for bot in "$@"; do
   rm -rf "$dst/skills/kds-pipeline"
   cp -R "$root/skills/kds-pipeline" "$dst/skills/"
   echo "installed $bot"
+  # A running bot session keeps the soul and skill it started with until told to reread them.
+  name="$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\(.*\)",*[[:space:]]*$/\1/p' "$dst/bot.json" | head -1)"
+  note="Your SOUL.md and skills/kds-pipeline/SKILL.md were just reinstalled from the Killer Dev Squad repository. Read both again now and follow them from here on."
+  "$orca_cli" orchestration send --to "bot:$name" --type status --subject "Your soul and pipeline skill changed" --body "$note" >/dev/null 2>&1 ||
+    printf '  could not tell %s; run this from a terminal inside Orca:\n  %s orchestration send --to "bot:%s" --type status --subject "Your soul and pipeline skill changed" --body "%s"\n' "$name" "$orca_cli" "$name" "$note"
 done
