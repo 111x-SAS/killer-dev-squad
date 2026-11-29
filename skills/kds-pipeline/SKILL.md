@@ -82,7 +82,7 @@ A run can stop halfway: a worker hits its usage limit, its agent exits, Orca res
 
 1. Find the run. Your runs are the folders in `runs/` in your home; the one to resume is the newest whose Tasks are not all completed.
 2. Read its state: `orca orchestration task-list --environment local --run <run_id>` and `orca orchestration worker-list --environment local --run <run_id>`. Act only on what they show.
-3. Completed Tasks stay completed: never run a step again because you do not remember its result. Ask the worker for it instead (`orca orchestration worker-read --dispatch <dispatch_id>`).
+3. Completed Tasks stay completed: never run a step again because you do not remember its result. Read every finished Task's result at once instead: `orca orchestration task-list --environment local --run <run_id> --full --brief` (without `--brief` it also prints every spec in full).
 4. A worker that is still alive is still working: wait for it. If `worker-list` gives it a `next`, follow that.
 5. A Task whose worker is gone gets one new attempt on the same Task, in the same workspace: `worker-start --task <task_id> --retry-of <dispatch_id>` with the agent, model and effort of its tier, and the same `--for` and `--item`. Every spec tells the worker to continue from what an interrupted attempt left.
 6. Then carry on with the pipeline's steps as usual.
