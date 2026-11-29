@@ -61,7 +61,7 @@ Pass `--environment local --run <run_id>` to every `task-create`, `task-list` an
    - `--effort`: the tier's `effort`, only when it also has a `model`.
    Your owner chose these in that file: always pass them as written there.
    - When the run answers a question (its mail carries `orca orchestration reply --id <message id>`), pass `--for <message id>` on every start, so Orca knows an answer is still coming. When you track the job as an item, also pass `--item <n>`. A receipt that says a link failed is not a failed start.
-   - Start the first Task alone. It creates the workspace: `--worktree new-top-level --repo id:<repoId> --name kds-<run_id>`.
+   - Start the first Task alone. It creates the workspace: `--worktree new-top-level --repo id:<repoId> --name kds-<run_id> --comment "<pipeline> · read-only|writes · <run_id>"` (`writes` when the pipeline writes code). Only this start takes `--comment`.
      To work on, review or score a branch that already exists, add `--base-branch <branch>`: without it the workspace starts from the project's base branch and will not hold that work.
      Every run gets its own new workspace, read-only pipelines too: a workspace is not a change to the project, and one that other runs used holds their reports.
    - Take the workspace's path from that start's receipt. Every later step reuses it (`--worktree id:<repoId>::<path>`); start the other ready Tasks together once you have it, from one shell command as `orca skills get orchestration --reference references/parallel-start.md` shows, with `--task <id> --worktree id:<repoId>::<path>` in place of its example's `--spec-file` and `new-child`.
