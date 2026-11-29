@@ -50,7 +50,7 @@ Pass `--environment local --run <run_id>` to every `task-create`, `task-list` an
 1. Create the Run: `orca orchestration run-create --environment local --objective "<pipeline> · <project>"`.
 2. For each step in the YAML, build its spec with `compose-spec.sh` (in this folder; run it with no
    arguments for usage), save it as `runs/<run_id>/specs/<step>.md` in your home, and create the Task with
-   `task-create --spec-file`, passing the Tasks of its `deps` in `--deps`.
+   `task-create --spec-file --task-title "<step> (<pipeline>)" --display-name "<step>"`, passing the Tasks of its `deps` in `--deps`.
    A `use: <pipeline>` entry stands for that pipeline's steps, in place. A step's `workOrder` is its work order: save that text to a file and pass it.
    For a pipeline that only reads a branch that already exists, write the range as that branch's name, not `HEAD`; the first step records the tip's commit hash in its report.
 3. Start the Tasks `task-list --ready` shows, never more at once than `parallel` in `agent.yaml`, with
