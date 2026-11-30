@@ -5,7 +5,7 @@ writes: true
 steps:
   - name: draft
     role: spec-writer
-    tier: strong
+    tier: write
   - name: challenge
     role: spec-reviewer
     tier: fast

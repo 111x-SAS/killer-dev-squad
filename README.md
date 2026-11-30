@@ -112,7 +112,8 @@ Claude Code is the default. To change it, edit `skills/kds-pipeline/agent.yaml` 
 ```yaml
 agent: codex                       # the agent every pipeline step runs on
 tiers:
-  strong: { model: <model id>, effort: high }   # judging: scoring, consensus, reports, specs
+  strong: { model: <model id>, effort: high }   # judging: scoring, consensus, bug and security audits
+  write:  { model: <model id>, effort: medium } # writing: specs and final reports
   fast:   { model: <model id> }                 # doing: building, testing, fixing, audits
   light:  {}                                    # mechanical checks; empty means the agent's default model
   second: { agent: claude, model: sonnet }      # the second scorer, here on a different provider
@@ -123,7 +124,7 @@ its own agent; whatever it leaves out falls back to the agent's default. Create 
 named at the top.
 
 Putting `second` on a different agent makes the two scorers come from different providers, which is
-the strongest check the crew has. By default all four tiers run on Claude Code.
+the strongest check the crew has. By default all five tiers run on Claude Code.
 
 ## Roadmap to a public release
 

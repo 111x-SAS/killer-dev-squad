@@ -17,6 +17,6 @@ steps:
     tier: fast
   - name: report
     role: reporter
-    tier: strong
+    tier: write
     deps: [audit-security, audit-dependencies, audit-secrets]
     reports: [audit-security, audit-dependencies, audit-secrets]

@@ -18,6 +18,6 @@ steps:
   - use: measure          # score-a, score-b, score-report
   - name: report
     role: reporter
-    tier: strong
+    tier: write
     deps: [audit-bugs, audit-security, audit-patterns, score-report]
     reports: [audit-bugs, audit-security, audit-patterns, score-report]
