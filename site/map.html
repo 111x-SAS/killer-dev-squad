@@ -1,0 +1,2918 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  var savedScheme = localStorage.getItem('kds-color-scheme');
+  if (savedScheme === 'light' || savedScheme === 'dark') {
+    document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+  }
+} catch (e) {}
+</script>
+<title>Killer Dev Squad — Interactive Bot & Flow Map</title>
+<meta name="description" content="Interactive visual map showing how Orcastrator coordinates and routes requests across the 7 specialist bots and 10 pipelines of Killer Dev Squad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Color scheme & design tokens ===== */
+:root {
+  color-scheme: light dark;
+  --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --bg: #f6f8f7;
+  --bg2: #ebf0ee;
+  --card: #ffffff;
+  --fg: #0c2733;
+  --muted: #46616c;
+  --border: #c5d4d3;
+  --hov: #eef4f3;
+  --accent: #0969da;
+  --hl: #fde047;
+  --hlfg: #1c1917;
+
+  /* Stage & bot semantic colors (light) */
+  --st-cmd: #8a5a00;
+  --st-plan: #b45309;
+  --st-build: #1d4ed8;
+  --st-verify: #15803d;
+  --st-sec: #be185d;
+  --st-ship: #0e7490;
+  --st-eng: #475569;
+
+  --mapw: 1860px;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(#f6f8f7, #081820);
+    --bg2: light-dark(#ebf0ee, #0e2430);
+    --card: light-dark(#ffffff, #0d202b);
+    --fg: light-dark(#0c2733, #eef4f3);
+    --muted: light-dark(#46616c, #9bb2b8);
+    --border: light-dark(#c5d4d3, #234150);
+    --hov: light-dark(#eef4f3, #132d3b);
+    --accent: light-dark(#0969da, #58a6ff);
+    --hl: light-dark(#fde047, #784b0a);
+    --hlfg: light-dark(#1c1917, #fef3c7);
+
+    --st-cmd: light-dark(#8a5a00, #e5b84b);
+    --st-plan: light-dark(#b45309, #fbbf24);
+    --st-build: light-dark(#1d4ed8, #60a5fa);
+    --st-verify: light-dark(#15803d, #34d399);
+    --st-sec: light-dark(#be185d, #f472b6);
+    --st-ship: light-dark(#0e7490, #22d3ee);
+    --st-eng: light-dark(#475569, #94a3b8);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --bg: #081820;
+    --bg2: #0e2430;
+    --card: #0d202b;
+    --fg: #eef4f3;
+    --muted: #9bb2b8;
+    --border: #234150;
+    --hov: #132d3b;
+    --accent: #58a6ff;
+    --hl: #784b0a;
+    --hlfg: #fef3c7;
+
+    --st-cmd: #e5b84b;
+    --st-plan: #fbbf24;
+    --st-build: #60a5fa;
+    --st-verify: #34d399;
+    --st-sec: #f472b6;
+    --st-ship: #22d3ee;
+    --st-eng: #94a3b8;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font: 13px var(--mono); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* ===== Top navigation ===== */
+.top {
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.top .in {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+.logo:hover { text-decoration: none; }
+.logo svg { width: 28px; height: 28px; display: block; flex: none; }
+.top .sp { flex: 1; }
+.top .pill-meta {
+  font: 600 11.5px var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: var(--bg2);
+}
+.btn {
+  background: var(--bg2);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 12px;
+  font: 600 13px var(--sans);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); text-decoration: none; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+/* Theme toggle icon branching without JS-only class */
+.theme-toggle .ic-light,
+.theme-toggle .ic-dark { display: none; align-items: center; gap: 6px; }
+@media (prefers-color-scheme: light) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-toggle .ic-dark { display: inline-flex; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .ic-light { display: inline-flex; }
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .ic-light { display: inline-flex; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .ic-dark { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .ic-dark { display: inline-flex; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .ic-light { display: none; }
+
+/* ===== Main shell ===== */
+main.sm-main {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  overflow-x: clip;
+}
+.sm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 6px;
+}
+.sm-head h1 {
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.2;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+.vpill {
+  font: 600 11.5px var(--mono);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+  color: var(--muted);
+  background: var(--card);
+}
+.sm-sub {
+  color: var(--muted);
+  margin: 0 0 14px;
+  max-width: 92ch;
+  font-size: 14.5px;
+}
+
+/* ===== Scenario bar ===== */
+.sim-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.sim-label {
+  font: 700 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.sim-btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--fg);
+  font: 600 12.5px var(--sans);
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.sim-btn:hover { border-color: var(--accent); background: var(--hov); }
+.sim-btn[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+/* Trace strip when a scenario is active */
+.trace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 10px 14px;
+  margin: 0 0 10px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--st-cmd);
+  border-radius: 9px;
+  background: var(--card);
+  font-size: 13px;
+}
+.trace-bar[hidden] { display: none; }
+.trace-title {
+  font-weight: 700;
+  color: var(--fg);
+  margin-right: 4px;
+}
+.trace-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg2);
+  color: var(--fg);
+  font: 600 12px var(--mono);
+  cursor: pointer;
+}
+.trace-step:hover { border-color: var(--accent); }
+.trace-ar { color: var(--muted); font-size: 13px; }
+.trace-note {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ===== Map hero container ===== */
+.sm-hero {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background-image: radial-gradient(color-mix(in srgb, var(--border) 75%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.sm-hero .tb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 10px;
+}
+.sm-hero .tb input[type="search"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--fg);
+  padding: 0 12px;
+  font: 14.5px/1 var(--sans);
+}
+.seg {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--card);
+}
+.seg button {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 12.5px var(--sans);
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+.tbb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--fg);
+  font: 600 12.5px var(--sans);
+  cursor: pointer;
+}
+.tbb:hover { border-color: var(--accent); }
+.tbb[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tbb svg { width: 15px; height: 15px; }
+.tbb.sq { min-width: 36px; padding: 0; justify-content: center; font-size: 18px; line-height: 1; }
+.tb .sp2 { flex: 1; }
+.tb .cvc { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.tb .cvc[hidden] { display: none; }
+
+.sm-hero .scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 8px;
+}
+.sm-hero svg.map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 900px) {
+  .sm-hero svg.map { min-width: 1200px; }
+}
+
+/* Canvas pan/zoom mode */
+.sm-hero.cv .scroll {
+  height: min(74vh, 780px);
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: grab;
+  touch-action: none;
+}
+.sm-hero.cv.grabbing .scroll { cursor: grabbing; }
+.sm-hero.cv svg.map {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Fullscreen / expanded */
+.sm-hero.exp, .sm-hero:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  border-radius: 0;
+  overflow: auto;
+  background-color: var(--card);
+  padding: 14px;
+}
+.sm-hero.cv.exp .scroll, .sm-hero.cv:fullscreen .scroll {
+  height: calc(100dvh - 120px);
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 10px 2px 0;
+  align-items: center;
+}
+.lgi { display: inline-flex; align-items: center; gap: 6px; }
+.lgdot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.lgbadge {
+  font: 700 9.5px var(--mono);
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--bg);
+  background: var(--fg);
+  letter-spacing: 0.04em;
+}
+
+/* ===== SVG Semantic Classes ===== */
+.st-cmd { --c: var(--st-cmd); }
+.st-plan { --c: var(--st-plan); }
+.st-build { --c: var(--st-build); }
+.st-verify { --c: var(--st-verify); }
+.st-sec { --c: var(--st-sec); }
+.st-ship { --c: var(--st-ship); }
+.st-eng { --c: var(--st-eng); }
+
+.reg-bg {
+  fill: color-mix(in srgb, var(--c) 4.5%, var(--card));
+  stroke: color-mix(in srgb, var(--c) 28%, var(--border));
+  stroke-width: 1.25;
+}
+.reg-bg.cmd-deck {
+  fill: color-mix(in srgb, var(--st-cmd) 6%, var(--card));
+  stroke: color-mix(in srgb, var(--st-cmd) 45%, var(--border));
+  stroke-width: 1.5;
+}
+.reg-bg.eng-deck {
+  fill: color-mix(in srgb, var(--st-eng) 5%, var(--card));
+  stroke: var(--border);
+  stroke-dasharray: 5 4;
+}
+
+.sh { cursor: pointer; outline: none; }
+.stn { fill: var(--c); font: 700 15.5px var(--sans); }
+.stc { fill: var(--muted); font: 600 11px var(--mono); }
+.sic { stroke: var(--c); }
+.sh:hover .stn, .sh:focus-visible .stn { text-decoration: underline; }
+
+.ch { cursor: pointer; outline: none; }
+.chb { fill: color-mix(in srgb, var(--c) 10%, transparent); stroke: color-mix(in srgb, var(--c) 30%, transparent); stroke-width: 1; }
+.ch:hover .chb, .ch:focus-visible .chb { fill: color-mix(in srgb, var(--c) 18%, transparent); stroke: var(--c); }
+.cht { fill: var(--c); font: 700 12.5px var(--sans); }
+.chc { fill: var(--muted); font: 700 10.5px var(--mono); }
+
+.nd { cursor: pointer; outline: none; transition: opacity .16s; }
+.nd rect.box {
+  fill: var(--card);
+  stroke: var(--c);
+  stroke-width: 1.5;
+  transition: stroke-width .12s, fill .12s;
+}
+.nd.hero-nd rect.box {
+  fill: color-mix(in srgb, var(--c) 10%, var(--card));
+  stroke-width: 2.2;
+}
+.nd.step-nd rect.box {
+  stroke-width: 1.2;
+  stroke: color-mix(in srgb, var(--c) 65%, var(--border));
+  fill: color-mix(in srgb, var(--c) 3%, var(--card));
+}
+.nd.soft-nd rect.box {
+  stroke-dasharray: 4 3;
+  fill: var(--bg2);
+}
+.nd:hover rect.box, .nd:focus-visible rect.box {
+  stroke: var(--c);
+  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--c) 11%, var(--card));
+}
+.nd.sel rect.box, .nd.active rect.box {
+  fill: color-mix(in srgb, var(--c) 16%, var(--card));
+  stroke: var(--c);
+  stroke-width: 2.8;
+}
+
+.nn { fill: var(--fg); font: 700 12px var(--mono); }
+.nn.lg { font: 700 14.5px var(--mono); }
+.nt { fill: var(--muted); font: 500 10.5px var(--sans); }
+.nt.mono { font: 600 10px var(--mono); }
+
+.badge-bg { fill: var(--c); }
+.badge-bg.reads { fill: var(--muted); }
+.badge-bg.loop { fill: var(--st-verify); }
+.badge-txt { fill: var(--bg); font: 700 8.5px var(--mono); letter-spacing: 0.05em; }
+
+.bus { stroke: var(--st-cmd); stroke-width: 2; fill: none; transition: opacity .16s, stroke-width .16s; }
+.arr { stroke: var(--muted); stroke-width: 1.4; fill: none; transition: opacity .16s, stroke .16s, stroke-width .16s; }
+.arr.cross { stroke: var(--st-verify); stroke-width: 1.9; stroke-dasharray: 5 3; }
+.arr.ret { stroke: var(--st-cmd); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.arr.hi, .bus.hi { stroke: var(--c, var(--st-cmd)); stroke-width: 2.8; opacity: 1 !important; }
+.ahp { fill: var(--muted); }
+.ahp-cmd { fill: var(--st-cmd); }
+.ahp-ok { fill: var(--st-verify); }
+.bus-lbl { fill: var(--st-cmd); font: 600 10.5px var(--mono); }
+.gap { fill: var(--muted); font: italic 10.5px var(--sans); }
+
+.dim { opacity: 0.16; }
+
+/* Collapse chevrons */
+.gchev { cursor: pointer; outline: none; }
+.gchev circle { fill: var(--card); stroke: var(--c, var(--muted)); stroke-width: 1.4; }
+.gchev path { fill: none; stroke: var(--c, var(--fg)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gchev:hover circle, .gchev:focus-visible circle { fill: color-mix(in srgb, var(--c) 16%, var(--card)); }
+
+/* ===== Order strip & Crew quick table ===== */
+main.sm-main h2 {
+  font-size: 16.5px;
+  margin: 24px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sm-order {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.sm-order .step {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--c, var(--fg));
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  transition: border-color .12s, background .12s;
+}
+.sm-order .step:hover { background: var(--hov); border-color: var(--c, var(--accent)); }
+.sm-order .step i {
+  font: 700 22px var(--mono);
+  font-style: normal;
+  color: var(--c, var(--fg));
+  line-height: 1.1;
+}
+.sm-order .step b { font-size: 13.5px; display: block; margin-bottom: 2px; }
+.sm-order .step small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+
+.crew-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+.crew-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--c);
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.crew-card:hover { background: var(--hov); border-color: var(--c); }
+.crew-card .ctop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.crew-card .cname { font: 700 14.5px var(--mono); color: var(--fg); }
+.crew-card .ccode {
+  font: 700 11px var(--mono);
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: var(--c);
+  border: 1px solid var(--c);
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+}
+.crew-card .cpost { font-size: 12px; color: var(--muted); }
+.crew-card .cdesc { font-size: 13px; color: var(--fg); line-height: 1.4; }
+.crew-card .cpipes { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+.crew-card .cpipes code {
+  font-size: 11.5px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+
+.sm-foot {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+/* ===== Native Modal Dialog (modern-web-guidance compliant) ===== */
+dialog.sm {
+  width: min(740px, calc(100vw - 28px));
+  max-width: none;
+  max-height: 88dvh;
+  overflow: auto;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--c, var(--accent));
+  border-radius: 14px;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, .42), 0 4px 14px rgba(0, 0, 0, .2);
+  padding: 0 24px 22px;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+dialog.sm:modal {
+  overscroll-behavior: contain;
+}
+dialog.sm::backdrop {
+  background: rgba(5, 16, 24, .62);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.sm .smbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  margin: 0 -24px 8px;
+  padding: 6px 14px 6px 24px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.sm .smt {
+  flex: 1;
+  min-width: 0;
+  font: 700 13.5px var(--mono);
+  color: var(--c, var(--accent));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm .xa {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg2);
+  color: var(--fg);
+  font: 600 12px var(--sans);
+  cursor: pointer;
+}
+.sm .xa[hidden] { display: none; }
+.sm .x {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg2);
+  color: var(--fg);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sm .x:hover, .sm .xa:hover { border-color: var(--c, var(--accent)); }
+
+.sm h1 {
+  margin: 6px 0 8px;
+  font: 700 21px var(--mono);
+  color: var(--c, var(--fg));
+  overflow-wrap: anywhere;
+}
+.sm .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.sm .tag {
+  font: 600 11.5px var(--mono);
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: var(--bg2);
+}
+.sm .tag.k {
+  color: var(--c);
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 11%, transparent);
+}
+.sm h2.sec-h {
+  margin: 16px 0 7px;
+  width: fit-content;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font: 700 11.5px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+}
+.sm p { margin: 0 0 8px; }
+.sm ul, .sm ol { margin: 0 0 8px; padding-left: 20px; }
+.sm li { margin: 4px 0; }
+.sm code {
+  font: 12.5px var(--mono);
+  background: var(--bg2);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.sm mark {
+  background: linear-gradient(transparent 10%, var(--hl) 10% 94%, transparent 94%);
+  color: var(--hlfg);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.sm ul.wl { list-style: none; padding: 0; }
+.sm ul.wl li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin: 6px 0;
+  padding: 7px 11px;
+  background: var(--hov);
+  border-left: 3px solid var(--c);
+  border-radius: 6px;
+}
+.sm .wc { flex: 1 1 240px; }
+.sm .ar { color: var(--muted); font-weight: 700; }
+.sm .wu { font-weight: 600; }
+
+.sm .fl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 5px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  background: var(--hov);
+  border-radius: 8px;
+}
+.sm .pill {
+  font-size: 12px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 12px;
+}
+.sm .chip {
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--c);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--c);
+  font: 600 12px var(--mono);
+  cursor: pointer;
+}
+.sm .chip:hover { background: color-mix(in srgb, var(--c) 14%, var(--card)); }
+.sm .hl { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.sm .ex {
+  border: 1px dashed var(--c);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--c) 6%, var(--bg2));
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.sm .exr {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 8px;
+  margin: 6px 0;
+  align-items: baseline;
+}
+.sm .exr > b { font-size: 12px; color: var(--muted); }
+.sm .exr code { display: block; white-space: pre-wrap; padding: 6px 8px; background: var(--card); border: 1px solid var(--border); }
+
+/* Accessible accordion (<details> with left ::before chevron, no headings inside summary) */
+details.sec {
+  margin: 9px 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+details.sec > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 9px;
+  font-size: 13px;
+}
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary:hover { background: var(--hov); }
+details.sec > summary::before {
+  content: "";
+  inline-size: 10px;
+  block-size: 10px;
+  flex-shrink: 0;
+  border-right: 2px solid var(--c, var(--muted));
+  border-bottom: 2px solid var(--c, var(--muted));
+  rotate: -45deg;
+  margin-right: 2px;
+}
+details.sec[open] > summary::before { rotate: 45deg; }
+@media (prefers-reduced-motion: no-preference) {
+  details.sec > summary::before { transition: rotate .18s ease; }
+  details.sec::details-content {
+    transition: block-size .24s ease-in-out, content-visibility .24s ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+details.sec::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+details.sec:not([open])::details-content { block-size: 0; }
+details.sec .sl {
+  flex: none;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c);
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+}
+details.sec .sp {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+details.sec[open] > summary .sp { display: none; }
+details.sec .sb { padding: 4px 14px 12px; }
+
+@media (max-width: 700px) {
+  .top .pill-meta { display: none; }
+  dialog.sm {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    border-left: 0;
+    border-top: 5px solid var(--c);
+    padding: 0 16px 20px;
+  }
+  .sm .smbar { margin: 0 -16px 8px; padding: 6px 10px 6px 16px; }
+  .sm .exr { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="logo" href="./" id="top" title="Back to Killer Dev Squad overview">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="2" y="2" width="60" height="60" rx="14" fill="#071a23" stroke="#234150" stroke-width="2"/>
+        <path d="M8 48C18 40 31 38 42 40C50 41 55 44 58 48Z" fill="#eef4f3"/>
+        <path d="M25 40C27 29 31 18 36 11C38 9 40 10 40 13C40 23 42 32 46 41Z" fill="#e5b84b"/>
+        <ellipse cx="47" cy="43.5" rx="5.5" ry="1.8" fill="#8fa3a8"/>
+      </svg>
+      <span>Killer Dev Squad</span>
+    </a>
+    <span class="pill-meta">8 bots · 10 pipelines · 12 roles · 5 tiers</span>
+    <span class="sp"></span>
+    <a class="btn" href="./">← Overview</a>
+    <button class="btn theme-toggle" id="themeBtn" type="button" aria-label="Toggle light or dark theme">
+      <span class="ic-dark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span>Dark</span>
+      </span>
+      <span class="ic-light">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <span>Light</span>
+      </span>
+    </button>
+  </div>
+</header>
+
+<main class="sm-main">
+  <div class="sm-head">
+    <h1>KDS Routing &amp; Flow Map</h1>
+    <span class="vpill">Orca Orchestration · kds-pipeline</span>
+  </div>
+  <p class="sm-sub">
+    You only talk to <strong>Orcastrator [LEAD]</strong>. The captain classifies every request, writes an English brief, dispatches it to the right specialist bot, and coordinates questions, reviews, and local merges. Click any node to inspect its rules, steps, model tiers, and examples, or simulate a scenario below.
+  </p>
+
+  <!-- Interactive routing simulator -->
+  <div class="sim-bar" role="group" aria-label="Scenario routing simulator">
+    <span class="sim-label">Simulate flow:</span>
+    <button type="button" class="sim-btn" data-sim="all" aria-pressed="true">Full view</button>
+    <button type="button" class="sim-btn" data-sim="onboard" aria-pressed="false">1. New project</button>
+    <button type="button" class="sim-btn" data-sim="feature" aria-pressed="false">2. New feature</button>
+    <button type="button" class="sim-btn" data-sim="bugfix" aria-pressed="false">3. Report bug</button>
+    <button type="button" class="sim-btn" data-sim="review" aria-pressed="false">4. Review / Score</button>
+    <button type="button" class="sim-btn" data-sim="security" aria-pressed="false">5. Security</button>
+    <button type="button" class="sim-btn" data-sim="release" aria-pressed="false">6. Release</button>
+    <button type="button" class="sim-btn" data-sim="docs" aria-pressed="false">7. Docs</button>
+  </div>
+  <div class="trace-bar" id="traceBar" hidden></div>
+
+  <div class="sm-hero" id="hero">
+    <div class="tb">
+      <input type="search" id="q" placeholder="Search bot, pipeline, role, tier, or rule (e.g. Fluke, verify, opus, merge)..." aria-label="Search the map">
+      <div class="seg" role="group" aria-label="Filter by operation type">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="writes" aria-pressed="false">Writes code</button>
+        <button type="button" data-f="reads" aria-pressed="false">Read-only</button>
+        <button type="button" data-f="loop" aria-pressed="false">Goal Loop</button>
+      </div>
+      <span class="sp2"></span>
+      <span class="cvc" id="cvc" hidden>
+        <button type="button" class="tbb sq" id="cv-out" aria-label="Zoom out">−</button>
+        <button type="button" class="tbb sq" id="cv-in" aria-label="Zoom in">+</button>
+        <button type="button" class="tbb" id="cv-fit">Fit</button>
+        <button type="button" class="tbb" id="cv-reset">Reset</button>
+      </span>
+      <button type="button" class="tbb" id="cv-on" aria-pressed="false" title="Drag and zoom across the map">Canvas</button>
+      <button type="button" class="tbb" id="fsb" aria-label="Fullscreen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
+        <span id="fst">Fullscreen</span>
+      </button>
+    </div>
+
+    <div class="scroll" id="sc">
+      <svg class="map" id="map" viewBox="0 0 1860 1110" role="group" aria-label="Interactive map of Killer Dev Squad bots and pipelines">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0 0L10 5L0 10z" class="ahp"/>
+          </marker>
+          <marker id="ah-cmd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0L10 5L0 10z" class="ahp-cmd"/>
+          </marker>
+          <marker id="ah-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0L10 5L0 10z" class="ahp-ok"/>
+          </marker>
+        </defs>
+
+        <!-- ========================================================== -->
+        <!-- BAND 1: COMMAND & ROUTING DECK (Owner <-> Orcastrator)     -->
+        <!-- ========================================================== -->
+        <g class="rg st-cmd" data-region="command">
+          <rect class="reg-bg cmd-deck" x="16" y="14" width="1828" height="202" rx="12"/>
+        </g>
+
+        <g class="sh st-cmd" data-id="stage:command" tabindex="0" role="button" aria-label="Command deck and routing">
+          <g class="sic" transform="translate(30,24) scale(0.95)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/>
+          </g>
+          <text class="stn" x="58" y="40">Command Deck · Intake, Triage, Routing &amp; Governance</text>
+          <text class="stc" x="518" y="40">STAGE 0 · SINGLE VOICE</text>
+        </g>
+
+        <!-- Owner -->
+        <g class="nd st-cmd" data-id="owner" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="You (Owner): human entry point and merge approval">
+          <rect class="box" x="32" y="64" width="210" height="128" rx="10"/>
+          <rect class="badge-bg" x="148" y="57" width="84" height="15" rx="7.5"/>
+          <text class="badge-txt" x="190" y="67.5" text-anchor="middle">HUMAN</text>
+          <text class="nn lg" x="46" y="92">You (Owner)</text>
+          <text class="nt" x="46" y="112">1. Send requests</text>
+          <text class="nt" x="46" y="128">2. Answer questions</text>
+          <text class="nt" x="46" y="144">3. Approve specs</text>
+          <text class="nt" x="46" y="160">4. Say "yes" to merge</text>
+          <text class="nt mono" x="46" y="179">EN or ES → same language</text>
+        </g>
+
+        <!-- Arrow Owner -> Orcastrator -->
+        <path class="bus" data-edge="owner-orcastrator" d="M242 114 H296" marker-end="url(#ah-cmd)"/>
+        <text class="bus-lbl" x="269" y="106" text-anchor="middle">Request</text>
+        <path class="arr ret" data-edge="orcastrator-owner" d="M296 146 H244" marker-end="url(#ah-cmd)"/>
+        <text class="nt mono" x="269" y="161" text-anchor="middle">Status</text>
+
+        <!-- Orcastrator [LEAD] Hero Card -->
+        <g class="nd hero-nd st-cmd" data-id="orcastrator" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="Orcastrator [LEAD]: Captain and central router">
+          <rect class="box" x="298" y="56" width="336" height="142" rx="10"/>
+          <rect class="badge-bg" x="518" y="49" width="106" height="15" rx="7.5"/>
+          <text class="badge-txt" x="571" y="59.5" text-anchor="middle">SINGLE ENTRY</text>
+          <text class="nn lg" x="314" y="85">Orcastrator [LEAD]</text>
+          <text class="nt" x="314" y="103">Captain · Never writes code or runs pipelines</text>
+          <text class="nt" x="314" y="122">• Classifies request &amp; writes brief in English</text>
+          <text class="nt" x="314" y="138">• Checks if bot exists (orca bot list)</text>
+          <text class="nt" x="314" y="154">• Delegates via orchestration send --type question</text>
+          <text class="nt" x="314" y="170">• Tracks item + 4h reminder + journal</text>
+          <text class="nt mono" x="314" y="188">Only bot that merges locally after your "yes"</text>
+        </g>
+
+        <!-- Arrow Orcastrator -> Triage Gates -->
+        <path class="arr" data-edge="orc-gates" d="M634 127 H664" marker-end="url(#ah)"/>
+
+        <!-- 3 Triage Gates -->
+        <g class="nd step-nd st-cmd" data-id="gate-vague" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="Gate 1: Vague request">
+          <rect class="box" x="666" y="56" width="248" height="42" rx="8"/>
+          <text class="nn" x="678" y="73">1. Vague request?</text>
+          <text class="nt" x="678" y="89">Asks first · never delegates blind</text>
+        </g>
+        <g class="nd step-nd st-cmd" data-id="gate-profile" data-tags="all writes reads" tabindex="0" role="button" aria-label="Gate 2: Project missing .kds/project.md profile">
+          <rect class="box" x="666" y="106" width="248" height="42" rx="8"/>
+          <text class="nn" x="678" y="123">2. No .kds/project.md?</text>
+          <text class="nt" x="678" y="139">Routes to Chartbeard (onboard) first</text>
+        </g>
+        <g class="nd step-nd st-cmd" data-id="gate-missing" data-tags="all writes reads" tabindex="0" role="button" aria-label="Gate 3: Bot not installed in Orca yet">
+          <rect class="box" x="666" y="156" width="248" height="42" rx="8"/>
+          <text class="nn" x="678" y="173">3. Bot missing in Orca?</text>
+          <text class="nt" x="678" y="189">Offer card + scripts/install.sh &lt;bot&gt;</text>
+        </g>
+
+        <!-- Arrow Triage -> Governance -->
+        <path class="arr" data-edge="gates-gov" d="M914 127 H948" marker-end="url(#ah)"/>
+
+        <!-- Governance & Human-in-the-loop cards -->
+        <g class="nd st-cmd" data-id="human-loop" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="Single voice and human approvals">
+          <rect class="box" x="950" y="56" width="278" height="66" rx="8"/>
+          <text class="nn" x="962" y="75">Single voice (needs-you)</text>
+          <text class="nt" x="962" y="92">Bot questions return via --chat</text>
+          <text class="nt" x="962" y="108">1 ask = yes · extras need approval</text>
+        </g>
+        <g class="nd st-cmd" data-id="local-merge" data-tags="all writes" tabindex="0" role="button" aria-label="Verified local merge by Orcastrator">
+          <rect class="box" x="950" y="132" width="278" height="66" rx="8"/>
+          <rect class="badge-bg" x="1142" y="125" width="76" height="14" rx="7"/>
+          <text class="badge-txt" x="1180" y="135" text-anchor="middle">YOUR "YES"</text>
+          <text class="nn" x="962" y="152">Local merge (--no-ff)</text>
+          <text class="nt" x="962" y="169">Only Orcastrator merges locally</text>
+          <text class="nt" x="962" y="185">+ runs checks from .kds/project.md</text>
+        </g>
+
+        <!-- Tracking & Safety Panel -->
+        <g class="nd soft-nd st-cmd" data-id="safety-rules" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="KDS safety rules, tracking items, and crew boundaries">
+          <rect class="box" x="1254" y="56" width="572" height="142" rx="10"/>
+          <text class="nn" x="1270" y="80">KDS crew invariant rules</text>
+          <text class="nt" x="1270" y="102">• <tspan font-weight="700">Zero git push or deploy:</tspan> every change lives on its own local branch.</text>
+          <text class="nt" x="1270" y="121">• <tspan font-weight="700">Separation of duties:</tspan> whoever writes the code never scores it.</text>
+          <text class="nt" x="1270" y="140">• <tspan font-weight="700">Automatic tracking:</tspan> every request gets an item, 4h reminder, and journal.</text>
+          <text class="nt" x="1270" y="159">• <tspan font-weight="700">Dual language:</tspan> replies in your language; code, branches, and briefs in English.</text>
+          <text class="nt" x="1270" y="178">• <tspan font-weight="700">On-demand crew:</tspan> start with Orcastrator; add each bot when first needed.</text>
+        </g>
+
+        <!-- ========================================================== -->
+        <!-- ORCHESTRATION ROUTING BUS (y=198 -> y=242 -> 5 columns)    -->
+        <!-- ========================================================== -->
+        <path class="bus" data-edge="bus-trunk" d="M466 198 V240"/>
+        <path class="bus" data-edge="bus-plan" d="M466 240 H192 V264" marker-end="url(#ah-cmd)"/>
+        <path class="bus" data-edge="bus-build" d="M466 240 H560 V264" marker-end="url(#ah-cmd)"/>
+        <path class="bus" data-edge="bus-verify" d="M466 240 H928 V264" marker-end="url(#ah-cmd)"/>
+        <path class="bus" data-edge="bus-sec" d="M466 240 H1296 V264" marker-end="url(#ah-cmd)"/>
+        <path class="bus" data-edge="bus-ship" d="M466 240 H1664 V264" marker-end="url(#ah-cmd)"/>
+        <rect x="650" y="229" width="368" height="20" rx="10" fill="var(--card)" stroke="var(--st-cmd)" stroke-width="1"/>
+        <text class="bus-lbl" x="834" y="242.5" text-anchor="middle">orca orchestration send --to "&lt;Bot&gt; [CODE]" --type question</text>
+
+        <!-- ========================================================== -->
+        <!-- COLUMN 1: STAGE 1 - PLAN & SPEC (Chartbeard [SPEC])        -->
+        <!-- ========================================================== -->
+        <g class="rg st-plan" data-region="plan">
+          <rect class="reg-bg" x="16" y="266" width="352" height="620" rx="12"/>
+        </g>
+        <g class="sh st-plan" data-id="stage:plan" data-grp="plan" tabindex="0" role="button" aria-label="Stage 1: Plan and Specify">
+          <g class="sic" transform="translate(30,279) scale(0.95)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>
+          </g>
+          <text class="stn" x="58" y="294">Plan &amp; Specify</text>
+          <text class="stc" x="58" y="309">STAGE 1 · ONBOARD &amp; SPECS</text>
+        </g>
+
+        <g class="ch st-plan" data-id="chartbeard" data-grp="plan" data-tags="all writes" tabindex="0" role="button" aria-label="Chartbeard [SPEC]: Navigator">
+          <rect class="chb" x="30" y="324" width="324" height="32" rx="7"/>
+          <text class="cht" x="40" y="344">Chartbeard [SPEC]</text>
+          <text class="chc" x="344" y="344" text-anchor="end">NAVIGATOR</text>
+        </g>
+
+        <g class="nd st-plan" data-id="pipe:onboard" data-grp="plan" data-tags="all writes" tabindex="0" role="button" aria-label="onboard pipeline: creates project profile">
+          <rect class="box" x="32" y="374" width="150" height="82" rx="8"/>
+          <rect class="badge-bg" x="122" y="367" width="52" height="14" rx="7"/>
+          <text class="badge-txt" x="148" y="377" text-anchor="middle">START</text>
+          <text class="nn" x="42" y="395">onboard</text>
+          <text class="nt" x="42" y="411">1st step per repo</text>
+          <text class="nt" x="42" y="426">Creates .kds/project.md</text>
+          <text class="nt mono" x="42" y="445">writes · 1 step</text>
+        </g>
+        <path class="arr" data-grp="plan" data-edge="onboard-profile" d="M182 415 H200" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-plan" data-id="step:profile" data-grp="plan" data-tags="all writes" tabindex="0" role="button" aria-label="profile step: profiler role, fast tier">
+          <rect class="box" x="202" y="374" width="150" height="82" rx="8"/>
+          <text class="nn" x="212" y="395">profile</text>
+          <text class="nt mono" x="212" y="411">profiler · fast</text>
+          <text class="nt" x="212" y="427">Runs real test, lint,</text>
+          <text class="nt" x="212" y="442">and build commands</text>
+        </g>
+
+        <line x1="32" y1="476" x2="352" y2="476" stroke="var(--border)" stroke-dasharray="4 4"/>
+
+        <g class="nd st-plan" data-id="pipe:spec" data-grp="plan" data-tags="all writes" tabindex="0" role="button" aria-label="spec pipeline: draft and challenge specification">
+          <rect class="box" x="32" y="494" width="320" height="72" rx="8"/>
+          <rect class="badge-bg" x="288" y="487" width="56" height="14" rx="7"/>
+          <text class="badge-txt" x="316" y="497" text-anchor="middle">WRITES</text>
+          <text class="nn" x="42" y="515">spec</text>
+          <text class="nt" x="42" y="532">For large or ambiguous ideas: writes</text>
+          <text class="nt" x="42" y="547">numbered requirements &amp; testable tasks</text>
+        </g>
+
+        <path class="arr" data-grp="plan" data-edge="spec-draft" d="M108 566 V592" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-plan" data-id="step:draft" data-grp="plan" data-tags="all writes" tabindex="0" role="button" aria-label="draft step: spec-writer role, write tier">
+          <rect class="box" x="32" y="594" width="148" height="72" rx="8"/>
+          <text class="nn" x="42" y="614">draft</text>
+          <text class="nt mono" x="42" y="630">spec-writer · write</text>
+          <text class="nt" x="42" y="648">Reads repo &amp; drafts</text>
+        </g>
+        <path class="arr" data-grp="plan" data-edge="draft-challenge" d="M180 630 H202" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-plan" data-id="step:challenge" data-grp="plan" data-tags="all writes" tabindex="0" role="button" aria-label="challenge step: spec-reviewer role, fast tier">
+          <rect class="box" x="204" y="594" width="148" height="72" rx="8"/>
+          <text class="nn" x="214" y="614">challenge</text>
+          <text class="nt mono" x="214" y="630">spec-reviewer · fast</text>
+          <text class="nt" x="214" y="648">Finds gaps &amp; blockers</text>
+        </g>
+
+        <path class="arr" data-grp="plan" data-edge="challenge-out" d="M278 666 V702 H192 V720" marker-end="url(#ah)"/>
+        <g class="nd soft-nd st-plan" data-id="spec-handoff" data-grp="plan" data-tags="all writes" tabindex="0" role="button" aria-label="Approved spec handoff back to Orcastrator">
+          <rect class="box" x="32" y="722" width="320" height="74" rx="8"/>
+          <text class="nn" x="42" y="743">Approved spec → Orcastrator</text>
+          <text class="nt" x="42" y="760">If code blockers found: 1 revision round.</text>
+          <text class="nt" x="42" y="776">Once approved: splits tasks → ShipItFinn.</text>
+        </g>
+
+        <text class="gap" data-grp="plan" x="32" y="832">Rule: Chartbeard never writes product code</text>
+        <text class="gap" data-grp="plan" x="32" y="847">or guesses business decisions; every open</text>
+        <text class="gap" data-grp="plan" x="32" y="862">question goes back to the Owner.</text>
+
+        <!-- ========================================================== -->
+        <!-- COLUMN 2: STAGE 2 - BUILD & FIX (ShipItFinn & Fluke)       -->
+        <!-- ========================================================== -->
+        <g class="rg st-build" data-region="build">
+          <rect class="reg-bg" x="384" y="266" width="352" height="620" rx="12"/>
+        </g>
+        <g class="sh st-build" data-id="stage:build" data-grp="build" tabindex="0" role="button" aria-label="Stage 2: Build and Fix">
+          <g class="sic" transform="translate(398,279) scale(0.95)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </g>
+          <text class="stn" x="426" y="294">Build &amp; Fix</text>
+          <text class="stc" x="426" y="309">STAGE 2 · CODE ON OWN BRANCH</text>
+        </g>
+
+        <!-- ShipItFinn -->
+        <g class="ch st-build" data-id="shipitfinn" data-grp="build" data-tags="all writes loop" tabindex="0" role="button" aria-label="ShipItFinn [DEV]: Feature builder">
+          <rect class="chb" x="398" y="324" width="324" height="32" rx="7"/>
+          <text class="cht" x="408" y="344">ShipItFinn [DEV]</text>
+          <text class="chc" x="712" y="344" text-anchor="end">SHIPWRIGHT</text>
+        </g>
+
+        <g class="nd st-build" data-id="pipe:feature" data-grp="build" data-tags="all writes loop" tabindex="0" role="button" aria-label="feature pipeline: implements, tests, and enters the Goal Loop">
+          <rect class="box" x="400" y="370" width="320" height="68" rx="8"/>
+          <rect class="badge-bg" x="626" y="363" width="86" height="14" rx="7"/>
+          <text class="badge-txt" x="669" y="373" text-anchor="middle">WRITES · ≤3</text>
+          <text class="nn" x="410" y="391">feature</text>
+          <text class="nt" x="410" y="408">Implements the brief, adds tests, and</text>
+          <text class="nt" x="410" y="423">iterates with verify until score ≥90</text>
+        </g>
+
+        <path class="arr" data-grp="build" data-edge="feat-impl" d="M476 438 V456" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-build" data-id="step:implement" data-grp="build" data-tags="all writes loop" tabindex="0" role="button" aria-label="implement step: implementer role, fast tier">
+          <rect class="box" x="400" y="458" width="148" height="64" rx="8"/>
+          <text class="nn" x="410" y="478">implement</text>
+          <text class="nt mono" x="410" y="494">implementer · fast</text>
+          <text class="nt" x="410" y="510">Follows conventions</text>
+        </g>
+        <path class="arr" data-grp="build" data-edge="impl-tests" d="M548 490 H570" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-build" data-id="step:tests" data-grp="build" data-tags="all writes loop" tabindex="0" role="button" aria-label="tests step: test-engineer role, fast tier">
+          <rect class="box" x="572" y="458" width="148" height="64" rx="8"/>
+          <text class="nn" x="582" y="478">tests</text>
+          <text class="nt mono" x="582" y="494">test-engineer · fast</text>
+          <text class="nt" x="582" y="510">Regression tests</text>
+        </g>
+
+        <!-- Fluke -->
+        <g class="ch st-build" data-id="fluke" data-grp="build" data-tags="all writes loop" tabindex="0" role="button" aria-label="Fluke [QA]: Bug specialist">
+          <rect class="chb" x="398" y="544" width="324" height="32" rx="7"/>
+          <text class="cht" x="408" y="564">Fluke [QA]</text>
+          <text class="chc" x="712" y="564" text-anchor="end">BUG HUNTER</text>
+        </g>
+
+        <g class="nd st-build" data-id="pipe:bugfix" data-grp="build" data-tags="all writes loop" tabindex="0" role="button" aria-label="bugfix pipeline: reproduces with a failing test, fixes, and verifies">
+          <rect class="box" x="400" y="590" width="320" height="68" rx="8"/>
+          <rect class="badge-bg" x="626" y="583" width="86" height="14" rx="7"/>
+          <text class="badge-txt" x="669" y="593" text-anchor="middle">WRITES · ≤2</text>
+          <text class="nn" x="410" y="611">bugfix</text>
+          <text class="nt" x="410" y="628">Never fixes blind: failing test first,</text>
+          <text class="nt" x="410" y="643">then fix and independent score check</text>
+        </g>
+
+        <path class="arr" data-grp="build" data-edge="bug-repro" d="M476 658 V676" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-build" data-id="step:reproduce" data-grp="build" data-tags="all writes loop" tabindex="0" role="button" aria-label="reproduce step: reproducer role, fast tier">
+          <rect class="box" x="400" y="678" width="148" height="64" rx="8"/>
+          <text class="nn" x="410" y="698">reproduce</text>
+          <text class="nt mono" x="410" y="714">reproducer · fast</text>
+          <text class="nt" x="410" y="730">Failing test only</text>
+        </g>
+        <path class="arr" data-grp="build" data-edge="repro-fix" d="M548 710 H570" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-build" data-id="step:fix" data-grp="build" data-tags="all writes loop" tabindex="0" role="button" aria-label="fix step: fixer role, fast tier">
+          <rect class="box" x="572" y="678" width="148" height="64" rx="8"/>
+          <text class="nn" x="582" y="698">fix</text>
+          <text class="nt mono" x="582" y="714">fixer · fast</text>
+          <text class="nt" x="582" y="730">Makes test pass</text>
+        </g>
+
+        <!-- Bridge to verify -->
+        <g class="nd soft-nd st-verify" data-id="to-verify" data-grp="build" data-tags="all writes loop" tabindex="0" role="button" aria-label="Automatic handoff to the verify Goal Loop">
+          <rect class="box" x="400" y="774" width="320" height="72" rx="8"/>
+          <text class="nn" x="410" y="795">Auto close → verify</text>
+          <text class="nt" x="410" y="812">Both pipelines run the Goal Loop before</text>
+          <text class="nt" x="410" y="828">returning the branch to Orcastrator</text>
+        </g>
+        <path class="arr cross" data-edge="build-to-verify" d="M720 810 H742 V408 H768" marker-end="url(#ah-ok)"/>
+
+        <!-- ========================================================== -->
+        <!-- COLUMN 3: STAGE 3 - VERIFY & SCORE (Blamebeard & verify)   -->
+        <!-- ========================================================== -->
+        <g class="rg st-verify" data-region="verify">
+          <rect class="reg-bg" x="752" y="266" width="352" height="620" rx="12"/>
+        </g>
+        <g class="sh st-verify" data-id="stage:verify" data-grp="verify" tabindex="0" role="button" aria-label="Stage 3: Verify, Review, and Score">
+          <g class="sic" transform="translate(766,279) scale(0.95)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>
+          </g>
+          <text class="stn" x="794" y="294">Verify &amp; Score</text>
+          <text class="stc" x="794" y="309">STAGE 3 · OBJECTIVE QUALITY ≥90</text>
+        </g>
+
+        <g class="ch st-verify" data-id="pipe:verify" data-grp="verify" data-tags="all reads loop" tabindex="0" role="button" aria-label="verify pipeline: automatic quality gate">
+          <rect class="chb" x="766" y="324" width="324" height="32" rx="7"/>
+          <text class="cht" x="776" y="344">verify Pipeline (Goal Gate)</text>
+          <text class="chc" x="1080" y="344" text-anchor="end">READ-ONLY</text>
+        </g>
+
+        <g class="nd st-verify" data-id="verify-audits" data-grp="verify" data-tags="all reads loop" tabindex="0" role="button" aria-label="Three parallel audits in verify">
+          <rect class="box" x="768" y="372" width="152" height="92" rx="8"/>
+          <rect class="badge-bg reads" x="850" y="365" width="62" height="14" rx="7"/>
+          <text class="badge-txt" x="881" y="375" text-anchor="middle">PARALLEL</text>
+          <text class="nn" x="778" y="393">3 Audits ∥</text>
+          <text class="nt mono" x="778" y="411">• bugs (strong)</text>
+          <text class="nt mono" x="778" y="427">• security (fast)</text>
+          <text class="nt mono" x="778" y="443">• patterns (fast)</text>
+        </g>
+
+        <g class="nd st-verify" data-id="verify-scorers" data-grp="verify" data-tags="all reads loop" tabindex="0" role="button" aria-label="Two independent blind scorers using the 6D rubric">
+          <rect class="box" x="936" y="372" width="152" height="92" rx="8"/>
+          <rect class="badge-bg reads" x="1024" y="365" width="56" height="14" rx="7"/>
+          <text class="badge-txt" x="1052" y="375" text-anchor="middle">BLIND</text>
+          <text class="nn" x="946" y="393">2 Scorers ∥</text>
+          <text class="nt mono" x="946" y="411">• score-a (strong)</text>
+          <text class="nt mono" x="946" y="427">• score-b (second)</text>
+          <text class="nt" x="946" y="446">Second model/agent</text>
+        </g>
+
+        <path class="arr" data-grp="verify" data-edge="audits-cons" d="M844 464 V484 H928 V498" marker-end="url(#ah-ok)"/>
+        <path class="arr" data-grp="verify" data-edge="scorers-cons" d="M1012 464 V484 H928 V498" marker-end="url(#ah-ok)"/>
+
+        <g class="nd hero-nd st-verify" data-id="goal-loop" data-grp="verify" data-tags="all reads loop" tabindex="0" role="button" aria-label="Consensus and Goal Loop: decides ready or fix round">
+          <rect class="box" x="768" y="500" width="320" height="114" rx="9"/>
+          <rect class="badge-bg loop" x="1006" y="493" width="74" height="14" rx="7"/>
+          <text class="badge-txt" x="1043" y="503" text-anchor="middle">GOAL LOOP</text>
+          <text class="nn" x="780" y="522">score-report (consensus · strong)</text>
+          <text class="nt" x="780" y="540">Reruns checks &amp; verifies every file:line.</text>
+          <text class="nt" x="780" y="558">✓ If score ≥90 &amp; mustFix = []: <tspan font-weight="700">READY</tspan></text>
+          <text class="nt" x="780" y="575">↺ Else: runs fix-&lt;n&gt; for mustFix+gaps only</text>
+          <text class="nt mono" x="780" y="595">Stops on: target | plateau &lt;3 pts | maxIter</text>
+        </g>
+
+        <!-- Blamebeard [REV] -->
+        <g class="ch st-verify" data-id="blamebeard" data-grp="verify" data-tags="all reads" tabindex="0" role="button" aria-label="Blamebeard [REV]: Quartermaster for reviews and scoring">
+          <rect class="chb" x="766" y="640" width="324" height="32" rx="7"/>
+          <text class="cht" x="776" y="660">Blamebeard [REV]</text>
+          <text class="chc" x="1080" y="660" text-anchor="end">QUARTERMASTER</text>
+        </g>
+
+        <g class="nd st-verify" data-id="pipe:review" data-grp="verify" data-tags="all reads" tabindex="0" role="button" aria-label="review pipeline: 3 audits + measure + single-page report">
+          <rect class="box" x="768" y="688" width="152" height="106" rx="8"/>
+          <rect class="badge-bg reads" x="862" y="681" width="50" height="14" rx="7"/>
+          <text class="badge-txt" x="887" y="691" text-anchor="middle">READS</text>
+          <text class="nn" x="778" y="710">review</text>
+          <text class="nt" x="778" y="727">3 audits + measure</text>
+          <text class="nt" x="778" y="743">→ report (write)</text>
+          <text class="nt" x="778" y="762">Findings + score</text>
+          <text class="nt" x="778" y="777">on a single page</text>
+        </g>
+
+        <g class="nd st-verify" data-id="pipe:measure" data-grp="verify" data-tags="all reads" tabindex="0" role="button" aria-label="measure pipeline: score only with 2 scorers and consensus">
+          <rect class="box" x="936" y="688" width="152" height="106" rx="8"/>
+          <rect class="badge-bg reads" x="1030" y="681" width="50" height="14" rx="7"/>
+          <text class="badge-txt" x="1055" y="691" text-anchor="middle">READS</text>
+          <text class="nn" x="946" y="710">measure</text>
+          <text class="nt" x="946" y="727">Score only</text>
+          <text class="nt" x="946" y="743">score-a ∥ score-b</text>
+          <text class="nt" x="946" y="762">→ score-report</text>
+          <text class="nt" x="946" y="777">Zero code edits</text>
+        </g>
+
+        <text class="gap" data-grp="verify" x="768" y="832">On every new loop round, scorers and</text>
+        <text class="gap" data-grp="verify" x="768" y="847">auditors start fresh: they never see</text>
+        <text class="gap" data-grp="verify" x="768" y="862">prior scores or earlier reports.</text>
+
+        <!-- ========================================================== -->
+        <!-- COLUMN 4: STAGE 4 - SECURITY (DavyLocker [SEC])            -->
+        <!-- ========================================================== -->
+        <g class="rg st-sec" data-region="security">
+          <rect class="reg-bg" x="1120" y="266" width="352" height="620" rx="12"/>
+        </g>
+        <g class="sh st-sec" data-id="stage:security" data-grp="security" tabindex="0" role="button" aria-label="Stage 4: Security Audit">
+          <g class="sic" transform="translate(1134,279) scale(0.95)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </g>
+          <text class="stn" x="1162" y="294">Security</text>
+          <text class="stc" x="1162" y="309">STAGE 4 · READ-ONLY AUDIT</text>
+        </g>
+
+        <g class="ch st-sec" data-id="davylocker" data-grp="security" data-tags="all reads" tabindex="0" role="button" aria-label="DavyLocker [SEC]: Master-at-arms">
+          <rect class="chb" x="1134" y="324" width="324" height="32" rx="7"/>
+          <text class="cht" x="1144" y="344">DavyLocker [SEC]</text>
+          <text class="chc" x="1448" y="344" text-anchor="end">MASTER-AT-ARMS</text>
+        </g>
+
+        <g class="nd st-sec" data-id="pipe:security-audit" data-grp="security" data-tags="all reads" tabindex="0" role="button" aria-label="security-audit pipeline: 3 parallel audits and 1 report">
+          <rect class="box" x="1136" y="374" width="320" height="72" rx="8"/>
+          <rect class="badge-bg reads" x="1398" y="367" width="50" height="14" rx="7"/>
+          <text class="badge-txt" x="1423" y="377" text-anchor="middle">READS</text>
+          <text class="nn" x="1146" y="395">security-audit</text>
+          <text class="nt" x="1146" y="412">Audits the whole repo or a commit range</text>
+          <text class="nt" x="1146" y="428">across 3 parallel fronts with zero edits</text>
+        </g>
+
+        <path class="arr" data-grp="security" data-edge="sec-fan" d="M1296 446 V468" marker-end="url(#ah)"/>
+
+        <g class="nd step-nd st-sec" data-id="step:audit-security" data-grp="security" data-tags="all reads" tabindex="0" role="button" aria-label="audit-security step: auditor role, strong tier">
+          <rect class="box" x="1136" y="470" width="320" height="50" rx="8"/>
+          <text class="nn" x="1148" y="490">audit-security</text>
+          <text class="nt mono" x="1444" y="490" text-anchor="end">strong</text>
+          <text class="nt" x="1148" y="507">Injections, auth, permissions, unsafe failures</text>
+        </g>
+        <g class="nd step-nd st-sec" data-id="step:audit-dependencies" data-grp="security" data-tags="all reads" tabindex="0" role="button" aria-label="audit-dependencies step: auditor role, light tier">
+          <rect class="box" x="1136" y="530" width="320" height="50" rx="8"/>
+          <text class="nn" x="1148" y="550">audit-dependencies</text>
+          <text class="nt mono" x="1444" y="550" text-anchor="end">light</text>
+          <text class="nt" x="1148" y="567">CVEs, outdated packages, and lockfiles</text>
+        </g>
+        <g class="nd step-nd st-sec" data-id="step:audit-secrets" data-grp="security" data-tags="all reads" tabindex="0" role="button" aria-label="audit-secrets step: auditor role, fast tier">
+          <rect class="box" x="1136" y="590" width="320" height="50" rx="8"/>
+          <text class="nn" x="1148" y="610">audit-secrets</text>
+          <text class="nt mono" x="1444" y="610" text-anchor="end">fast</text>
+          <text class="nt" x="1148" y="627">Leaked credentials (never prints values)</text>
+        </g>
+
+        <path class="arr" data-grp="security" data-edge="sec-to-rep" d="M1296 640 V664" marker-end="url(#ah)"/>
+
+        <g class="nd step-nd st-sec" data-id="step:sec-report" data-grp="security" data-tags="all reads" tabindex="0" role="button" aria-label="Security report step: reporter role, write tier">
+          <rect class="box" x="1136" y="666" width="320" height="62" rx="8"/>
+          <text class="nn" x="1148" y="687">report (reporter · write)</text>
+          <text class="nt" x="1148" y="704">Consolidates findings with file:line, high</text>
+          <text class="nt" x="1148" y="719">to low. If secret found: asks to rotate it.</text>
+        </g>
+
+        <g class="nd soft-nd st-sec" data-id="sec-handoff" data-grp="security" data-tags="all reads" tabindex="0" role="button" aria-label="Follow-up routing for approved security findings">
+          <rect class="box" x="1136" y="754" width="320" height="78" rx="8"/>
+          <text class="nn" x="1148" y="775">If you approve fixes → Orcastrator</text>
+          <text class="nt" x="1148" y="793">• Vulnerability / bug → Fluke [QA]</text>
+          <text class="nt" x="1148" y="810">• Dependency upgrades → ShipItFinn [DEV]</text>
+        </g>
+
+        <!-- ========================================================== -->
+        <!-- COLUMN 5: STAGE 5 - RELEASE & DOCS (LandHo & Polly)        -->
+        <!-- ========================================================== -->
+        <g class="rg st-ship" data-region="ship">
+          <rect class="reg-bg" x="1488" y="266" width="356" height="620" rx="12"/>
+        </g>
+        <g class="sh st-ship" data-id="stage:ship" data-grp="ship" tabindex="0" role="button" aria-label="Stage 5: Release and Documentation">
+          <g class="sic" transform="translate(1502,279) scale(0.95)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M5 13H2a10 10 0 0 0 20 0h-3"/>
+          </g>
+          <text class="stn" x="1530" y="294">Release &amp; Docs</text>
+          <text class="stc" x="1530" y="309">STAGE 5 · PORT &amp; DOCUMENTATION</text>
+        </g>
+
+        <!-- LandHo -->
+        <g class="ch st-ship" data-id="landho" data-grp="ship" data-tags="all reads" tabindex="0" role="button" aria-label="LandHo [REL]: Bosun for release readiness">
+          <rect class="chb" x="1502" y="324" width="328" height="32" rx="7"/>
+          <text class="cht" x="1512" y="344">LandHo [REL]</text>
+          <text class="chc" x="1820" y="344" text-anchor="end">BOSUN</text>
+        </g>
+
+        <g class="nd st-ship" data-id="pipe:release" data-grp="ship" data-tags="all reads" tabindex="0" role="button" aria-label="release pipeline: evaluates whether the branch is ready to ship">
+          <rect class="box" x="1504" y="372" width="324" height="72" rx="8"/>
+          <rect class="badge-bg reads" x="1770" y="365" width="50" height="14" rx="7"/>
+          <text class="badge-txt" x="1795" y="375" text-anchor="middle">READS</text>
+          <text class="nn" x="1514" y="393">release</text>
+          <text class="nt" x="1514" y="410">Checks readiness from last tag to HEAD:</text>
+          <text class="nt" x="1514" y="426">blockers, proposed version, release notes</text>
+        </g>
+
+        <path class="arr" data-grp="ship" data-edge="rel-prep" d="M1666 444 V464" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-ship" data-id="step:release-prep" data-grp="ship" data-tags="all reads" tabindex="0" role="button" aria-label="release-prep step and selective worktree cleanup">
+          <rect class="box" x="1504" y="466" width="324" height="66" rx="8"/>
+          <text class="nn" x="1514" y="486">release-prep (release-manager · fast)</text>
+          <text class="nt" x="1514" y="503">Never tags or deploys. Also cleans up</text>
+          <text class="nt" x="1514" y="519">old worktrees only on your selection.</text>
+        </g>
+
+        <!-- Polly -->
+        <g class="ch st-ship" data-id="polly" data-grp="ship" data-tags="all writes" tabindex="0" role="button" aria-label="Polly [DOCS]: Ship's parrot, living documentation">
+          <rect class="chb" x="1502" y="556" width="328" height="32" rx="7"/>
+          <text class="cht" x="1512" y="576">Polly [DOCS]</text>
+          <text class="chc" x="1820" y="576" text-anchor="end">SHIP'S PARROT</text>
+        </g>
+
+        <g class="nd st-ship" data-id="pipe:docs" data-grp="ship" data-tags="all writes" tabindex="0" role="button" aria-label="docs pipeline: audits, fixes, and re-audits documentation">
+          <rect class="box" x="1504" y="604" width="324" height="72" rx="8"/>
+          <rect class="badge-bg" x="1764" y="597" width="56" height="14" rx="7"/>
+          <text class="badge-txt" x="1792" y="607" text-anchor="middle">WRITES</text>
+          <text class="nn" x="1514" y="625">docs</text>
+          <text class="nt" x="1514" y="642">Finds docs that drifted from code, updates</text>
+          <text class="nt" x="1514" y="658">them on a branch, and audits again</text>
+        </g>
+
+        <path class="arr" data-grp="ship" data-edge="docs-step1" d="M1556 676 V698" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-ship" data-id="step:audit-docs" data-grp="ship" data-tags="all writes" tabindex="0" role="button" aria-label="audit-docs step: initial documentation audit">
+          <rect class="box" x="1504" y="700" width="96" height="68" rx="8"/>
+          <text class="nn" x="1513" y="720">audit-docs</text>
+          <text class="nt mono" x="1513" y="736">fast</text>
+          <text class="nt" x="1513" y="753">Finds drift</text>
+        </g>
+        <path class="arr" data-grp="ship" data-edge="docs-step2" d="M1600 734 H1616" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-ship" data-id="step:fix-docs" data-grp="ship" data-tags="all writes" tabindex="0" role="button" aria-label="fix-docs step: edits documentation only">
+          <rect class="box" x="1618" y="700" width="96" height="68" rx="8"/>
+          <text class="nn" x="1627" y="720">fix-docs</text>
+          <text class="nt mono" x="1627" y="736">fast</text>
+          <text class="nt" x="1627" y="753">Docs only</text>
+        </g>
+        <path class="arr" data-grp="ship" data-edge="docs-step3" d="M1714 734 H1730" marker-end="url(#ah)"/>
+        <g class="nd step-nd st-ship" data-id="step:verify-docs" data-grp="ship" data-tags="all writes" tabindex="0" role="button" aria-label="verify-docs step: re-audit with fresh eyes">
+          <rect class="box" x="1732" y="700" width="96" height="68" rx="8"/>
+          <text class="nn" x="1740" y="720">verify-docs</text>
+          <text class="nt mono" x="1740" y="736">fast</text>
+          <text class="nt" x="1740" y="753">Fresh eyes</text>
+        </g>
+
+        <text class="gap" data-grp="ship" x="1504" y="814">You can also ask Polly how a project</text>
+        <text class="gap" data-grp="ship" x="1504" y="829">works: it answers by citing the exact</text>
+        <text class="gap" data-grp="ship" x="1504" y="844">files it read.</text>
+
+        <!-- ========================================================== -->
+        <!-- BAND 3: SHARED EXECUTION ENGINE (kds-pipeline)             -->
+        <!-- ========================================================== -->
+        <g class="rg st-eng" data-region="engine">
+          <rect class="reg-bg eng-deck" x="16" y="904" width="1828" height="190" rx="12"/>
+        </g>
+        <g class="sh st-eng" data-id="stage:engine" tabindex="0" role="button" aria-label="kds-pipeline engine: how every step runs under the hood">
+          <g class="sic" transform="translate(30,916) scale(0.9)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/>
+          </g>
+          <text class="stn" x="58" y="932">Shared Engine · kds-pipeline (how every step runs under the hood)</text>
+          <text class="stc" x="586" y="932">FRESH WORKER PER STEP · ISOLATED WORKTREE</text>
+        </g>
+
+        <g class="nd st-eng" data-id="eng:worktree" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="Isolated worktree and compose-spec.sh">
+          <rect class="box" x="30" y="954" width="344" height="122" rx="9"/>
+          <text class="nn" x="44" y="976">1. Worktree &amp; Isolation</text>
+          <text class="nt" x="44" y="996">• 1st step creates kds-&lt;run_id&gt; (--setup skip)</text>
+          <text class="nt" x="44" y="1014">• Subsequent steps reuse that worktree</text>
+          <text class="nt" x="44" y="1032">• compose-spec.sh bundles role+rubric+brief</text>
+          <text class="nt mono" x="44" y="1056">parallel: 4 · writes always run in series</text>
+        </g>
+
+        <g class="nd st-eng" data-id="eng:tiers" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="5 model tiers and multi-agent support">
+          <rect class="box" x="394" y="954" width="344" height="122" rx="9"/>
+          <text class="nn" x="408" y="976">2. Five Model Tiers</text>
+          <text class="nt mono" x="408" y="996">strong → opus/high (scorers, bugs, sec)</text>
+          <text class="nt mono" x="408" y="1013">write  → opus/med  (specs, reports)</text>
+          <text class="nt mono" x="408" y="1030">fast   → sonnet/high · light → haiku</text>
+          <text class="nt mono" x="408" y="1054">second → sonnet or 2nd agent (e.g. codex)</text>
+        </g>
+
+        <g class="nd st-eng" data-id="eng:rubric" data-tags="all reads loop" tabindex="0" role="button" aria-label="6-dimension quality rubric">
+          <rect class="box" x="758" y="954" width="344" height="122" rx="9"/>
+          <text class="nn" x="772" y="976">3. 6-Dimension Rubric</text>
+          <text class="nt" x="772" y="996">Requirements 30% · Tests 20% · Security 15%</text>
+          <text class="nt" x="772" y="1014">Maintainab. 15% · Operational 10% · Scope 10%</text>
+          <text class="nt" x="772" y="1032">Fixed severity: crit -15 · maj -8 · min -2</text>
+          <text class="nt mono" x="772" y="1056">ready = score ≥90 AND mustFix empty</text>
+        </g>
+
+        <g class="nd st-eng" data-id="eng:reports" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="Fresh context and reports per step">
+          <rect class="box" x="1122" y="954" width="344" height="122" rx="9"/>
+          <text class="nn" x="1136" y="976">4. Fresh Context &amp; Reports</text>
+          <text class="nt" x="1136" y="996">• Every step = brand-new worker session</text>
+          <text class="nt" x="1136" y="1014">• Reads only reports allowed by its YAML</text>
+          <text class="nt" x="1136" y="1032">• Saved under .kds/runs/&lt;run_id&gt;/reports/</text>
+          <text class="nt mono" x="1136" y="1056">worker_done wakes the coordinator bot</text>
+        </g>
+
+        <g class="nd st-eng" data-id="eng:recovery" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="Recovery from interruptions and usage limits">
+          <rect class="box" x="1486" y="954" width="344" height="122" rx="9"/>
+          <text class="nn" x="1500" y="976">5. Interrupt Recovery</text>
+          <text class="nt" x="1500" y="996">• Never repeats already-completed steps</text>
+          <text class="nt" x="1500" y="1014">• Retries failed steps via --retry-of</text>
+          <text class="nt" x="1500" y="1032">• Usage limits pause &amp; notify cleanly</text>
+          <text class="nt mono" x="1500" y="1056">Keep merged worktrees (reports live there)</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="legend" aria-label="Map legend">
+      <span class="lgi"><span class="lgdot" style="background:var(--st-cmd)"></span>Command deck (LEAD)</span>
+      <span class="lgi"><span class="lgdot" style="background:var(--st-plan)"></span>Plan &amp; Spec (SPEC)</span>
+      <span class="lgi"><span class="lgdot" style="background:var(--st-build)"></span>Build &amp; Bugs (DEV/QA)</span>
+      <span class="lgi"><span class="lgdot" style="background:var(--st-verify)"></span>Verify &amp; Score (REV)</span>
+      <span class="lgi"><span class="lgdot" style="background:var(--st-sec)"></span>Security (SEC)</span>
+      <span class="lgi"><span class="lgdot" style="background:var(--st-ship)"></span>Release &amp; Docs (REL/DOCS)</span>
+      <span class="lgi"><span class="lgbadge">WRITES</span>Creates local branch</span>
+      <span class="lgi"><span class="lgbadge" style="background:var(--muted)">READS</span>Read-only</span>
+      <span class="lgi"><span class="lgbadge" style="background:var(--st-verify)">LOOP</span>Iterates until ≥90</span>
+    </div>
+  </div>
+
+  <!-- Best-practice lifecycle strip -->
+  <h2>Typical KDS Workflow Order</h2>
+  <div class="sm-order">
+    <button type="button" class="step st-plan" data-sim-jump="onboard"><i>1</i><span><b>Project onboarding</b><small>Chartbeard writes .kds/project.md with real check commands. You review and Orcastrator merges.</small></span></button>
+    <button type="button" class="step st-plan" data-open="pipe:spec"><i>2</i><span><b>Spec (if large)</b><small>Chartbeard drafts testable requirements and a 2nd worker challenges them before coding starts.</small></span></button>
+    <button type="button" class="step st-build" data-sim-jump="feature"><i>3</i><span><b>Build or fix</b><small>ShipItFinn (feature) or Fluke (bugfix with a failing test first) work on their own branch.</small></span></button>
+    <button type="button" class="step st-verify" data-open="goal-loop"><i>4</i><span><b>Verify &amp; Goal Loop</b><small>3 audits + 2 blind scorers + consensus. Below ≥90 or with mustFix open, it fixes and re-runs.</small></span></button>
+    <button type="button" class="step st-sec" data-sim-jump="security"><i>5</i><span><b>Security &amp; Docs</b><small>DavyLocker audits vulnerabilities and secrets while Polly keeps documentation in sync with code.</small></span></button>
+    <button type="button" class="step st-cmd" data-open="local-merge"><i>6</i><span><b>Your "yes" → Merge &amp; Release</b><small>Orcastrator runs local merge (--no-ff) + checks. LandHo verifies release readiness.</small></span></button>
+  </div>
+
+  <!-- Quick Crew Cards -->
+  <h2>The 8 Crew Bots (click to inspect)</h2>
+  <div class="crew-grid" id="crewGrid"></div>
+
+  <footer class="sm-foot">
+    <span>Source: <code>killer-dev-squad</code> repository (<code>bots/*/SOUL.md</code>, <code>skills/kds-pipeline/</code>).</span>
+    <span>Tip: click any box on the map or use <code>Tab</code> + <code>Enter</code> to inspect details.</span>
+  </footer>
+</main>
+
+<!-- Native Modal Dialog (closedby="any" + fallback for Safari) -->
+<dialog id="pop" class="sm" closedby="any" aria-labelledby="pop-title">
+  <div class="smbar">
+    <span class="smt" id="pop-bar-title"></span>
+    <button type="button" class="xa" id="pop-xa" aria-expanded="false" hidden>Expand all</button>
+    <button type="button" class="x" id="pop-close" aria-label="Close dialog" autofocus>×</button>
+  </div>
+  <div id="pop-body"></div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== 1. Theme toggle (modern-web-guidance: two-state reverting to system) ===== */
+  var metaScheme = document.querySelector('meta[name="color-scheme"]');
+  var themeBtn = document.getElementById('themeBtn');
+  var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function currentSystemScheme() {
+    return mqDark.matches ? 'dark' : 'light';
+  }
+  function currentRenderedScheme() {
+    var c = metaScheme.content;
+    return (c === 'light' || c === 'dark') ? c : currentSystemScheme();
+  }
+  themeBtn.addEventListener('click', function () {
+    var target = currentRenderedScheme() === 'dark' ? 'light' : 'dark';
+    if (target === currentSystemScheme()) {
+      metaScheme.content = 'light dark';
+      try { localStorage.removeItem('kds-color-scheme'); } catch (e) {}
+    } else {
+      metaScheme.content = target;
+      try { localStorage.setItem('kds-color-scheme', target); } catch (e) {}
+    }
+  });
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'kds-color-scheme') {
+      metaScheme.content = (e.newValue === 'light' || e.newValue === 'dark') ? e.newValue : 'light dark';
+    }
+  });
+
+  /* ===== 2. Complete KDS Knowledge Base (exact repo facts) ===== */
+  var DATA = {
+    'stage:command': {
+      accent: 'st-cmd',
+      title: 'Stage 0 · Command Deck & Governance',
+      tags: [['Single entry', true], ['Orcastrator [LEAD]'], ['Human-in-the-loop']],
+      is: 'Every interaction with Killer Dev Squad enters through **Orcastrator [LEAD]**. The captain filters ambiguity, drafts English briefs, dispatches to the right specialist bot, and consolidates questions, approvals, and local merges.',
+      when: [
+        'Any new request arrives → Orcastrator checks clarity, project profile, and whether the needed bot exists',
+        'A specialist bot has questions or needs permission → Reports back to Orcastrator via `--chat`, and Orcastrator asks you on the item (`needs-you`)',
+        'A branch finishes and is ready to integrate → Orcastrator asks for your "yes" and runs `git merge --no-ff` locally'
+      ],
+      flows: [
+        ['@owner', 'Request (EN/ES)', '@orcastrator', 'English brief', 'Specialist bot', '@local-merge']
+      ],
+      sections: [
+        { label: 'Key rules', key: 'rules', list: [
+          'An explicit request authorizes the pipeline that fulfills it; any follow-up action needs fresh approval.',
+          'No bot ever runs `git push` or deploys automatically.',
+          'Every request is tracked as an item with an automatic 4-hour reminder.'
+        ]}
+      ],
+      next: ['owner', 'orcastrator', 'human-loop', 'local-merge']
+    },
+
+    'owner': {
+      accent: 'st-cmd',
+      title: 'You (Owner / Requester)',
+      tags: [['Human decision-maker', true], ['EN / ES'], ['Approves merges']],
+      is: 'You set the course: send tasks to [[orcastrator]], review the `.kds/project.md` profile, answer product decisions the crew should not guess, and give an explicit "yes" before any merge.',
+      when: [
+        'You want to onboard, build, fix, review, or audit → Message [[orcastrator]] in English or Spanish',
+        'An item enters `needs-you` → Answer the questions or pick from the options the captain gathered for you',
+        'A branch reaches target score and awaits integration → Reply "yes" in chat or on the item so [[orcastrator]] merges locally'
+      ],
+      flows: [
+        ['Message [[orcastrator]]', 'Approve specs / questions', 'Review result & score', 'Authorize [[local-merge]]']
+      ],
+      example: [
+        ['What you say', 'Onboard the payments-api project, then check why the refund webhook fails.'],
+        ['What happens', ['[[orcastrator]] offers to create [[chartbeard]] if missing.', '[[chartbeard]] runs [[pipe:onboard]] and delivers `.kds/project.md`.', 'After your "yes" to merge, [[orcastrator]] asks for bug details and routes it to [[fluke]].']]
+      ],
+      next: ['orcastrator', 'human-loop', 'local-merge']
+    },
+
+    'orcastrator': {
+      accent: 'st-cmd',
+      title: 'Orcastrator [LEAD]',
+      tags: [['Captain', true], ['No pipelines of its own'], ['Only bot that merges']],
+      is: 'Captain and central router of Killer Dev Squad. Receives every request, turns it into an **actionable English brief**, picks the right specialist bot, and tracks everything through items and `memory/journal/`.',
+      when: [
+        'Project missing `.kds/project.md`, or a large/vague idea → Routes to [[chartbeard]] (`onboard` or `spec`)',
+        'New feature or change → Routes to [[shipitfinn]] (`feature`)',
+        'Bug report with clear repro steps → Routes to [[fluke]] (`bugfix`)',
+        'Branch or PR review / scoring → Routes to [[blamebeard]] (`review` or `measure`)',
+        'Security, dependency, or secret audit → Routes to [[davylocker]] (`security-audit`)',
+        'Release readiness check or worktree cleanup → Routes to [[landho]] (`release`)',
+        'Sync documentation with code → Routes to [[polly]] (`docs`)'
+      ],
+      flows: [
+        ['@owner', '@orcastrator', '@gate-vague', '@gate-profile', '@gate-missing', 'orca orchestration send --type question', 'Specialist bot']
+      ],
+      example: [
+        ['Internal command', 'orca orchestration send --to "ShipItFinn [DEV]" --type question ...', 'code'],
+        ['Tracking', ['Saves the requester reply command on the item.', 'Marks the item `waiting` and schedules a 4h reminder (`orca automations create`).', 'When the bot replies, updates the item or asks you whether to merge the branch.']]
+      ],
+      sections: [
+        { label: 'Never does', key: 'never', list: [
+          'Write code, run a pipeline, or score changes itself.',
+          'Run `git push` or post outside the chat without your permission.',
+          'Accept another bot\'s "yes" as approval to merge.',
+          'Close an item without recording the outcome or while its branch awaits your approval.'
+        ]},
+        { label: 'On-demand crew growth', key: 'grow', p: 'Before delegating, it runs `orca bot list`. If the bot is missing, it shows a creation card (`orca bot create --offer`) from `crew.yaml` and waits for the bot\'s first message plus `scripts/install.sh <name>`.' }
+      ],
+      next: ['chartbeard', 'shipitfinn', 'fluke', 'blamebeard', 'davylocker', 'landho', 'polly', 'local-merge']
+    },
+
+    'gate-vague': {
+      accent: 'st-cmd',
+      title: 'Gate 1 · Vague request?',
+      tags: [['Intake quality gate', true], ['Orcastrator [LEAD]']],
+      is: 'A request is vague when it only names a symptom ("sometimes fails", "feels slow", "nobody can log in") with no repro steps or definition of done. [[orcastrator]] **asks clarifying questions before planning** and never delegates blind.',
+      when: [
+        'Missing what fails, where, since when, or how to verify the fix → Asks the requester instead of guessing',
+        'Idea is too large for a single brief → Routes it to [[chartbeard]] with [[pipe:spec]]'
+      ],
+      next: ['orcastrator', 'pipe:spec', 'fluke']
+    },
+
+    'gate-profile': {
+      accent: 'st-cmd',
+      title: 'Gate 2 · Does .kds/project.md exist?',
+      tags: [['Mandatory prerequisite', true], ['Chartbeard [SPEC]']],
+      is: 'Every project needs its `.kds/project.md` profile (stack, conventions, verified test/lint/build commands, target score, and *Do not touch* rules). No build or scoring pipeline runs without it.',
+      when: [
+        'Repo newly added to Orca → First task is always [[pipe:onboard]] with [[chartbeard]]',
+        'Profile already written on an unmerged branch → Other runs can start with `--base-branch <onboard-branch>`'
+      ],
+      next: ['chartbeard', 'pipe:onboard', 'eng:worktree']
+    },
+
+    'gate-missing': {
+      accent: 'st-cmd',
+      title: 'Gate 3 · Bot missing in Orca?',
+      tags: [['On-demand setup', true], ['crew.yaml']],
+      is: 'You do not need all 8 bots on day one. You start with [[orcastrator]] alone; the first time a task needs another specialist, the captain detects it is absent in `orca bot list` and offers to create it.',
+      flows: [
+        ['orca bot list', 'Create bot offer card', 'Wait for bot\'s 1st message', 'scripts/install.sh <bot>', 'Orcastrator delegates']
+      ],
+      sections: [
+        { label: 'Why wait for the 1st message', key: 'why', p: 'On a new bot\'s very first turn, Orca\'s initial setup can overwrite `SOUL.md`. Waiting for its greeting and then running `scripts/install.sh <name>` keeps its identity and the `kds-pipeline` skill intact.' }
+      ],
+      next: ['orcastrator', 'chartbeard']
+    },
+
+    'human-loop': {
+      accent: 'st-cmd',
+      title: 'Single Voice & Human Approvals (needs-you)',
+      tags: [['Governance', true], ['Controlled communication']],
+      is: 'When a bot receives work from [[orcastrator]], it **never messages you directly or opens a competing item**. Its questions go back to the originating chat (`--chat`), and [[orcastrator]] gathers them on your item with `--status needs-you --ask "..." --option ...`.',
+      when: [
+        'You ask for a concrete job ("fix this bug") → Your request already authorizes running `bugfix`',
+        'A `spec` or `review` finishes → Building the spec or fixing findings requires your fresh approval',
+        'You message a specialist bot directly (bypassing Orcastrator) → That bot asks you in its own chat'
+      ],
+      next: ['orcastrator', 'local-merge', 'safety-rules']
+    },
+
+    'local-merge': {
+      accent: 'st-cmd',
+      title: 'Verified Local Merge (--no-ff)',
+      tags: [['Orcastrator only', true], ['Requires your "yes"'], ['No git push']],
+      is: 'Write pipelines always commit on their own branch (`kds-<run_id>`). Once done, [[orcastrator]] moves the item to `needs-you` asking whether to merge. Only after your explicit confirmation does it merge locally.',
+      flows: [
+        ['Verify clean base checkout', 'git merge --no-ff <branch>', 'Run checks from .kds/project.md', 'Report commit & results']
+      ],
+      sections: [
+        { label: 'If anything fails', key: 'fail', list: [
+          'Dirty checkout or wrong branch: stops and tells you without touching anything.',
+          'Merge conflict: runs `git merge --abort`, leaving the base branch intact.',
+          'Post-merge check fails: reports the failure and asks how to proceed (never reverts on its own).'
+        ]}
+      ],
+      next: ['orcastrator', 'landho', 'eng:recovery']
+    },
+
+    'safety-rules': {
+      accent: 'st-cmd',
+      title: 'KDS Invariant Rules & Boundaries',
+      tags: [['Operational safety', true], ['Auditability']],
+      is: 'Hard rules enforced across every bot and baked into every worker spec generated by `compose-spec.sh`.',
+      sections: [
+        { label: 'Strict boundaries', key: 'limits', open: true, list: [
+          'Zero `git push`, zero tags, zero deploys, zero external posts (GitHub/Slack) without explicit permission.',
+          'A worker never reads or writes outside its worktree; rules and rubric arrive embedded in its spec.',
+          'Never commit directly to the project\'s base branch.',
+          'Disable Orca\'s automatic cleanup of merged worktrees for KDS repos, since `.kds/runs/<run_id>/reports/` lives only there.'
+        ]}
+      ],
+      next: ['eng:worktree', 'eng:reports', 'local-merge']
+    },
+
+    /* ===== STAGE 1: CHARTBEARD ===== */
+    'stage:plan': {
+      accent: 'st-plan',
+      title: 'Stage 1 · Plan & Specify',
+      tags: [['Chartbeard [SPEC]', true], ['onboard', 'spec']],
+      is: 'Before any code is written, [[chartbeard]] maps the repository (`.kds/project.md`) and turns large or ambiguous ideas into specifications with numbered, testable requirements.',
+      flows: [['@orcastrator', '@chartbeard', '@pipe:onboard'], ['@orcastrator', '@chartbeard', '@pipe:spec', '@spec-handoff']],
+      next: ['chartbeard', 'pipe:onboard', 'pipe:spec']
+    },
+
+    'chartbeard': {
+      accent: 'st-plan',
+      title: 'Chartbeard [SPEC]',
+      tags: [['Navigator', true], ['Pipelines: onboard, spec'], ['WRITES']],
+      is: 'Navigator of Killer Dev Squad. Onboards new repositories by writing `.kds/project.md`, and drafts specifications challenged by an independent second reader before anything gets built.',
+      when: [
+        'Repository without `.kds/project.md` → Runs [[pipe:onboard]]',
+        'Update profile with new conventions or commands → Runs [[pipe:onboard]] with that change as the brief',
+        'Request too large or vague to send straight to DEV → Runs [[pipe:spec]]'
+      ],
+      flows: [
+        ['@pipe:onboard', '@step:profile', 'Branch with .kds/project.md'],
+        ['@pipe:spec', '@step:draft', '@step:challenge', '@spec-handoff']
+      ],
+      sections: [
+        { label: 'Never does', key: 'never', list: [
+          'Write application code or guess product decisions on its own.',
+          'Commit directly to the repository\'s base branch.',
+          'Deliver a spec with open blockers.'
+        ]}
+      ],
+      next: ['pipe:onboard', 'pipe:spec', 'orcastrator']
+    },
+
+    'pipe:onboard': {
+      accent: 'st-plan',
+      title: 'Pipeline: onboard',
+      tags: [['Chartbeard [SPEC]', true], ['WRITES'], ['1 step']],
+      is: 'Creates and commits `.kds/project.md` on its own branch after actually executing the project\'s test, lint, typecheck, and build commands.',
+      when: [
+        'First time KDS touches a repository → Mandatory before any other pipeline',
+        'Stack or check commands changed → Re-run with the update as the brief'
+      ],
+      flows: [['@chartbeard', '@step:profile', 'You review .kds/project.md', '@local-merge']],
+      example: [
+        ['What you say', 'Onboard the customer-portal project'],
+        ['What to check', 'Review every command in `.kds/project.md` before merging; anything that touches live services belongs under *Do not touch*.']
+      ],
+      next: ['step:profile', 'local-merge', 'pipe:spec']
+    },
+
+    'step:profile': {
+      accent: 'st-plan',
+      title: 'Step: profile',
+      tags: [['Role: profiler', true], ['Tier: fast (sonnet/high)'], ['Pipeline: onboard']],
+      is: 'Inspects README, manifests (`package.json`, `pyproject.toml`, etc.), CI, `AGENTS.md`/`CLAUDE.md`, and tests; executes real checks and writes `.kds/project.md` following `project-template.md`.',
+      next: ['pipe:onboard', 'eng:tiers']
+    },
+
+    'pipe:spec': {
+      accent: 'st-plan',
+      title: 'Pipeline: spec',
+      tags: [['Chartbeard [SPEC]', true], ['WRITES'], ['2 steps (+1 revision)']],
+      is: 'Turns a complex request into a concise, actionable spec with testable requirements and an ordered task list, challenged by a second worker who did not write it.',
+      flows: [['@step:draft', '@step:challenge', 'Code blockers? → 1 revise + challenge', '@spec-handoff']],
+      next: ['step:draft', 'step:challenge', 'spec-handoff']
+    },
+
+    'step:draft': {
+      accent: 'st-plan',
+      title: 'Step: draft',
+      tags: [['Role: spec-writer', true], ['Tier: write (opus/medium)'], ['Pipeline: spec']],
+      is: 'Reads `.kds/project.md`, the request, and the real source code the change will touch so the spec matches the repo\'s actual architecture.',
+      next: ['step:challenge', 'eng:tiers']
+    },
+
+    'step:challenge': {
+      accent: 'st-plan',
+      title: 'Step: challenge',
+      tags: [['Role: spec-reviewer', true], ['Tier: fast (sonnet/high)'], ['Pipeline: spec']],
+      is: 'Independent worker that first notes what the request should cover, then attacks the draft looking for gaps, contradictions, risks, and blockers.',
+      next: ['spec-handoff', 'pipe:spec']
+    },
+
+    'spec-handoff': {
+      accent: 'st-plan',
+      title: 'Approval & Task Breakdown',
+      tags: [['Handoff', true], ['Chartbeard → Orcastrator → ShipItFinn']],
+      is: '[[chartbeard]] returns the spec path, open questions, and blockers. Once you approve it, it goes back to [[orcastrator]] split into ordered tasks — each executed as a [[pipe:feature]] pipeline by [[shipitfinn]].',
+      flows: [['@chartbeard', '@owner', 'Approve spec', '@orcastrator', '@shipitfinn', '@pipe:feature']],
+      next: ['orcastrator', 'shipitfinn', 'pipe:feature']
+    },
+
+    /* ===== STAGE 2: SHIPITFINN & FLUKE ===== */
+    'stage:build': {
+      accent: 'st-build',
+      title: 'Stage 2 · Build & Fix',
+      tags: [['ShipItFinn [DEV]', true], ['Fluke [QA]', true], ['With Goal Loop']],
+      is: 'Where real code gets written, always on an isolated branch and guarded by tests. Neither bot grades its own work: both finish by going through [[pipe:verify]].',
+      flows: [
+        ['@shipitfinn', '@step:implement', '@step:tests', '@goal-loop'],
+        ['@fluke', '@step:reproduce', '@step:fix', '@goal-loop']
+      ],
+      next: ['shipitfinn', 'fluke', 'goal-loop']
+    },
+
+    'shipitfinn': {
+      accent: 'st-build',
+      title: 'ShipItFinn [DEV]',
+      tags: [['Shipwright', true], ['Pipeline: feature'], ['WRITES']],
+      is: 'Builds features and changes. Coordinates fresh workers to implement, add regression tests, and iterate through [[pipe:verify]] until meeting the project target.',
+      when: [
+        'New feature, enhancement, or task from an approved spec → Runs [[pipe:feature]]',
+        'Approved dependency upgrade group from [[davylocker]] → Runs [[pipe:feature]]'
+      ],
+      flows: [['@orcastrator', '@shipitfinn', '@step:implement', '@step:tests', '@pipe:verify', '@local-merge']],
+      sections: [
+        { label: 'Never does', key: 'never', list: [
+          'Write code directly in its coordinator session (always spawns pipeline workers).',
+          'Start on a repository missing `.kds/project.md`.',
+          'Declare a change ready without an evidence-backed score.',
+          'Run `git push` or `merge`.'
+        ]}
+      ],
+      next: ['pipe:feature', 'goal-loop', 'local-merge']
+    },
+
+    'pipe:feature': {
+      accent: 'st-build',
+      title: 'Pipeline: feature',
+      tags: [['ShipItFinn [DEV]', true], ['WRITES'], ['Goal Loop: max 3 rounds']],
+      is: 'Implements a brief, writes tests that fail if the new behavior is removed, and enters the automatic `verify ⇄ fix` loop (up to 3 fix rounds, `plateau: 3`).',
+      flows: [['@step:implement', '@step:tests', '@pipe:verify', '@goal-loop']],
+      example: [
+        ['What you say', 'Add a date-range filter to the sales report in admin-web'],
+        ['Expected output', 'Per-round score (e.g. `82 → 94`), verdict, empty `mustFix`, branch name, and report paths under `.kds/runs/<run_id>/reports/`.']
+      ],
+      next: ['step:implement', 'step:tests', 'goal-loop']
+    },
+
+    'step:implement': {
+      accent: 'st-build',
+      title: 'Step: implement',
+      tags: [['Role: implementer', true], ['Tier: fast (sonnet/high)'], ['Pipeline: feature']],
+      is: 'Reads `.kds/project.md` and the brief, lists requirements and edge cases, implements strictly following existing repo conventions, and commits on the run branch.',
+      next: ['step:tests', 'eng:worktree']
+    },
+
+    'step:tests': {
+      accent: 'st-build',
+      title: 'Step: tests',
+      tags: [['Role: test-engineer', true], ['Tier: fast (sonnet/high)'], ['Pipeline: feature']],
+      is: 'Separate worker that inspects the `implement` diff and writes tests that genuinely fail if the new behavior is removed (line coverage alone is not enough).',
+      next: ['to-verify', 'eng:rubric']
+    },
+
+    'fluke': {
+      accent: 'st-build',
+      title: 'Fluke [QA]',
+      tags: [['Barnacle scraper', true], ['Pipeline: bugfix'], ['WRITES']],
+      is: 'Bug specialist. Demands reproducible proof: first proves the defect with a failing test, then fixes it and runs [[pipe:verify]]. If the bug cannot be reproduced, it stops and asks for more detail.',
+      when: [
+        'Bug report with repro steps → Runs [[pipe:bugfix]]',
+        'Approved security bug from [[davylocker]] → Runs [[pipe:bugfix]]'
+      ],
+      flows: [['@orcastrator', '@fluke', '@step:reproduce', '@step:fix', '@pipe:verify', '@local-merge']],
+      sections: [
+        { label: 'Never does', key: 'never', list: [
+          'Fix a bug without first writing a test that fails because of it.',
+          'Start on a repository missing `.kds/project.md`.',
+          'Run `git push` or `merge`.'
+        ]}
+      ],
+      next: ['pipe:bugfix', 'step:reproduce', 'goal-loop']
+    },
+
+    'pipe:bugfix': {
+      accent: 'st-build',
+      title: 'Pipeline: bugfix',
+      tags: [['Fluke [QA]', true], ['WRITES'], ['Goal Loop: max 2 rounds']],
+      is: 'Reproduces a bug with a failing test, fixes it in a second worker, and runs the fix through the `verify ⇄ fix` loop (up to 2 fix rounds, `plateau: 3`).',
+      flows: [['@step:reproduce', '@step:fix', '@pipe:verify', '@goal-loop']],
+      example: [
+        ['What you say', 'In landing-app the Metrics grid ignores tablet columns between 783px and 1024px'],
+        ['Real outcome', 'Reproduce (2 failing tests) → Fix (green) → Score 94 held back by edge case → Fix-1 → Score 97 READY.']
+      ],
+      next: ['step:reproduce', 'step:fix', 'goal-loop']
+    },
+
+    'step:reproduce': {
+      accent: 'st-build',
+      title: 'Step: reproduce',
+      tags: [['Role: reproducer', true], ['Tier: fast (sonnet/high)'], ['Pipeline: bugfix']],
+      is: 'Documents expected vs. actual behavior and writes only the test that fails because of the bug. Touches zero production code.',
+      next: ['step:fix', 'pipe:bugfix']
+    },
+
+    'step:fix': {
+      accent: 'st-build',
+      title: 'Step: fix',
+      tags: [['Role: fixer', true], ['Tier: fast (sonnet/high)'], ['feature / bugfix']],
+      is: 'Closes strictly what is in its work order (making the `reproduce` test pass, or closing `mustFix` and `gaps` from the latest consensus) with no out-of-scope refactors.',
+      next: ['to-verify', 'goal-loop']
+    },
+
+    'to-verify': {
+      accent: 'st-verify',
+      title: 'Handoff to Goal Loop (verify)',
+      tags: [['Automatic gate', true], ['feature + bugfix']],
+      is: 'Once `tests` (in `feature`) or `fix` (in `bugfix`) completes, the coordinator automatically runs the [[pipe:verify]] fragment over the full branch diff (`base..head`).',
+      flows: [['@pipe:feature', '@pipe:verify', '@goal-loop'], ['@pipe:bugfix', '@pipe:verify', '@goal-loop']],
+      next: ['pipe:verify', 'goal-loop']
+    },
+
+    /* ===== STAGE 3: VERIFY & BLAMEBEARD ===== */
+    'stage:verify': {
+      accent: 'st-verify',
+      title: 'Stage 3 · Verify, Review & Score',
+      tags: [['Blamebeard [REV]', true], ['verify / review / measure']],
+      is: 'The quality core of KDS: nobody grades their own code. Focused audits, two independent scorers (even across different providers), and a consensus worker that reruns checks settle every branch.',
+      flows: [['@verify-audits', '@goal-loop'], ['@verify-scorers', '@goal-loop']],
+      next: ['pipe:verify', 'goal-loop', 'blamebeard', 'eng:rubric']
+    },
+
+    'pipe:verify': {
+      accent: 'st-verify',
+      title: 'Pipeline: verify',
+      tags: [['Read-only', true], ['Closes feature & bugfix'], ['6 steps']],
+      is: 'Runs 3 focused audits (`bugs`, `security`, `patterns`) and 2 blind scorers (`score-a`, `score-b`) in parallel (respecting `parallel: 4`), followed by a `consensus` step that verifies every finding.',
+      flows: [['@verify-audits', '@goal-loop'], ['@verify-scorers', '@goal-loop']],
+      next: ['verify-audits', 'verify-scorers', 'goal-loop']
+    },
+
+    'verify-audits': {
+      accent: 'st-verify',
+      title: '3 Parallel Audits (bugs, security, patterns)',
+      tags: [['Role: auditor', true], ['READS'], ['Parallel']],
+      is: 'Three independent workers inspect the diff through a single lens each and report real defects with `file:line`: `audit-bugs` (`strong`), `audit-security` (`fast`), and `audit-patterns` (`fast`).',
+      next: ['goal-loop', 'eng:tiers']
+    },
+
+    'verify-scorers': {
+      accent: 'st-verify',
+      title: '2 Independent Blind Scorers',
+      tags: [['Role: scorer', true], ['strong + second'], ['Multi-model']],
+      is: '`score-a` (`strong` tier) and `score-b` (`second` tier) grade the branch against `rubric.md` without seeing how it was built or each other\'s reports. Pointing `second` to another provider (e.g. Codex alongside Claude) gives the strongest check.',
+      next: ['goal-loop', 'eng:rubric', 'eng:tiers']
+    },
+
+    'goal-loop': {
+      accent: 'st-verify',
+      title: 'Consensus & Goal Loop (verify ⇄ fix)',
+      tags: [['Role: consensus (strong)', true], ['Target: ≥90 & mustFix=[]']],
+      is: '`score-report` opens every cited `file:line`, reruns the project\'s checks, drops unverified findings, and emits the authoritative `quality-score` block. If below target, the coordinator launches `fix-<n>` with only `mustFix` and `gaps` and re-scores from scratch.',
+      when: [
+        'Score ≥ target (90 default) AND `mustFix` empty → Stops the loop: **READY**',
+        'Last round gained less than `plateau` (3 points) → Stops and reports what remains',
+        '`maxIterations` reached (3 in `feature`, 2 in `bugfix`) → Stops and reports as-is (not an error)',
+        '`mustFix` still non-empty even when score ≥90 (e.g. 94) → Held as `ready-with-caveats` and triggers `fix`'
+      ],
+      flows: [['@pipe:verify', 'consensus verifies evidence', '≥90 & mustFix=[]?', 'Yes → [[local-merge]]'], ['No?', 'fix-<n> (mustFix+gaps only)', 'Fresh [[pipe:verify]] round']],
+      next: ['eng:rubric', 'local-merge', 'blamebeard']
+    },
+
+    'blamebeard': {
+      accent: 'st-verify',
+      title: 'Blamebeard [REV]',
+      tags: [['Quartermaster', true], ['Pipelines: review, measure'], ['READS']],
+      is: 'Reviews and scores changes on demand (branches, commit ranges, or PRs) without ever editing code. Reports score, verdict, `mustFix` with `file:line`, and report locations.',
+      when: [
+        'Full review with findings + score → Runs [[pipe:review]]',
+        'Objective score alone for a branch → Runs [[pipe:measure]]'
+      ],
+      sections: [
+        { label: 'Never does', key: 'never', list: [
+          'Edit code, commit, push, or merge.',
+          'Post comments on GitHub or Slack without authorization.',
+          'Declare a change ready without an evidence-backed score.'
+        ]}
+      ],
+      next: ['pipe:review', 'pipe:measure', 'eng:rubric']
+    },
+
+    'pipe:review': {
+      accent: 'st-verify',
+      title: 'Pipeline: review',
+      tags: [['Blamebeard [REV]', true], ['READS'], ['7 steps']],
+      is: 'Runs 3 focused audits (`bugs`, `security`, `patterns`) + `use: measure` (`score-a`, `score-b`, `score-report`) and merges everything onto one page via `report` (`reporter` role, `write` tier).',
+      flows: [['3 Audits ∥', 'use: [[pipe:measure]]', 'report (write)']],
+      next: ['pipe:measure', 'blamebeard', 'orcastrator']
+    },
+
+    'pipe:measure': {
+      accent: 'st-verify',
+      title: 'Pipeline: measure',
+      tags: [['Blamebeard [REV]', true], ['READS'], ['3 steps']],
+      is: 'Score alone: two independent scorers (`score-a` on `strong` and `score-b` on `second`) settled by `score-report` (`consensus` on `strong`).',
+      flows: [['score-a (strong) ∥ score-b (second)', 'score-report (consensus)']],
+      next: ['eng:rubric', 'pipe:review']
+    },
+
+    /* ===== STAGE 4: DAVYLOCKER ===== */
+    'stage:security': {
+      accent: 'st-sec',
+      title: 'Stage 4 · Security Audit',
+      tags: [['DavyLocker [SEC]', true], ['READS']],
+      is: 'Dedicated parallel audit covering code security, dependencies, and leaked secrets, consolidated into one severity-ordered report.',
+      next: ['davylocker', 'pipe:security-audit', 'sec-handoff']
+    },
+
+    'davylocker': {
+      accent: 'st-sec',
+      title: 'DavyLocker [SEC]',
+      tags: [['Master-at-arms', true], ['Pipeline: security-audit'], ['READS']],
+      is: 'Audits an entire repository or commit range for security flaws, vulnerable dependencies, and exposed secrets. If it finds a live secret, it reports location and type **without ever repeating the value** and asks you to rotate it.',
+      when: [
+        'Audit security of a repo or commit range → Runs [[pipe:security-audit]]',
+        'You approve fixing reported findings → Sends briefs to [[orcastrator]] (bugs → [[fluke]], dep upgrades → [[shipitfinn]])'
+      ],
+      sections: [
+        { label: 'Never does', key: 'never', list: [
+          'Modify code, dependencies, or lockfiles itself.',
+          'Repeat a secret value in chats, reports, or briefs.',
+          'Push, merge, or post outside the chat.'
+        ]}
+      ],
+      next: ['pipe:security-audit', 'sec-handoff']
+    },
+
+    'pipe:security-audit': {
+      accent: 'st-sec',
+      title: 'Pipeline: security-audit',
+      tags: [['DavyLocker [SEC]', true], ['READS'], ['4 steps']],
+      is: 'Launches `audit-security` (`strong`), `audit-dependencies` (`light`), and `audit-secrets` (`fast`) in parallel, then `report` (`reporter`, `write`) consolidates everything onto one page.',
+      flows: [['@step:audit-security', '@step:sec-report'], ['@step:audit-dependencies', '@step:sec-report'], ['@step:audit-secrets', '@step:sec-report']],
+      next: ['step:audit-security', 'step:audit-dependencies', 'step:audit-secrets', 'step:sec-report']
+    },
+
+    'step:audit-security': {
+      accent: 'st-sec',
+      title: 'Step: audit-security',
+      tags: [['Role: auditor (focus: security)', true], ['Tier: strong (opus/high)']],
+      is: 'Checks input validation, access control, injections, data exposure, and unsafe error handling.',
+      next: ['step:sec-report']
+    },
+
+    'step:audit-dependencies': {
+      accent: 'st-sec',
+      title: 'Step: audit-dependencies',
+      tags: [['Role: auditor (focus: dependencies)', true], ['Tier: light (haiku)']],
+      is: 'Lightweight mechanical scan of risky packages, known CVEs, and manifests/lockfiles.',
+      next: ['step:sec-report']
+    },
+
+    'step:audit-secrets': {
+      accent: 'st-sec',
+      title: 'Step: audit-secrets',
+      tags: [['Role: auditor (focus: secrets)', true], ['Tier: fast (sonnet/high)']],
+      is: 'Scans for exposed keys, tokens, and credentials, reporting file location and secret type without ever echoing the value.',
+      next: ['step:sec-report']
+    },
+
+    'step:sec-report': {
+      accent: 'st-sec',
+      title: 'Step: report (Security)',
+      tags: [['Role: reporter', true], ['Tier: write (opus/medium)']],
+      is: 'Deduplicates the 3 audit reports, confirms every `file:line` for critical/major findings, and writes the final prioritized report.',
+      next: ['sec-handoff', 'davylocker']
+    },
+
+    'sec-handoff': {
+      accent: 'st-sec',
+      title: 'Routing Approved Security Findings',
+      tags: [['Approved handoff', true], ['DavyLocker → Orcastrator']],
+      is: '[[davylocker]] never edits code itself. Once you approve what to fix, findings return to [[orcastrator]] as separate briefs: code vulnerabilities go to [[fluke]] (`bugfix`) and dependency upgrades go to [[shipitfinn]] (`feature`, one package group per run).',
+      flows: [['@davylocker', '@owner', 'Approve', '@orcastrator', '@fluke'], ['@orcastrator', '@shipitfinn']],
+      next: ['orcastrator', 'fluke', 'shipitfinn']
+    },
+
+    /* ===== STAGE 5: LANDHO & POLLY ===== */
+    'stage:ship': {
+      accent: 'st-ship',
+      title: 'Stage 5 · Release & Documentation',
+      tags: [['LandHo [REL]', true], ['Polly [DOCS]', true]],
+      is: 'Operational wrap-up before shipping: [[landho]] validates release readiness and cleans up selected worktrees, while [[polly]] keeps documentation aligned with the real code.',
+      next: ['landho', 'polly', 'pipe:release', 'pipe:docs']
+    },
+
+    'landho': {
+      accent: 'st-ship',
+      title: 'LandHo [REL]',
+      tags: [['Bosun', true], ['Pipeline: release'], ['READS']],
+      is: 'Checks whether a project or branch is ready to ship, lists blockers with evidence, proposes the next version, and drafts release notes. On request, also inventories old worktrees (`orca worktree list`) and removes only the ones you choose.',
+      when: [
+        'Check if a project is ready to release → Runs [[pipe:release]]',
+        'Clean up worktrees from merged or abandoned runs → Lists each with its pipeline and reports, deleting only your selection'
+      ],
+      sections: [
+        { label: 'Never does', key: 'never', list: [
+          'Create tags, bump versions, publish, deploy, or push.',
+          'Delete a worktree without your explicit selection or without warning about uncommitted changes or unique reports.'
+        ]}
+      ],
+      next: ['pipe:release', 'step:release-prep', 'orcastrator']
+    },
+
+    'pipe:release': {
+      accent: 'st-ship',
+      title: 'Pipeline: release',
+      tags: [['LandHo [REL]', true], ['READS'], ['1 step']],
+      is: 'Evaluates changes from the latest tag (`git describe --tags --abbrev=0`) to `HEAD` (or full history if untagged), verifies checks, and returns readiness, blockers, proposed version, and draft release notes.',
+      flows: [['@landho', '@step:release-prep', 'Report: ready / blocked + release notes']],
+      next: ['step:release-prep', 'landho']
+    },
+
+    'step:release-prep': {
+      accent: 'st-ship',
+      title: 'Step: release-prep',
+      tags: [['Role: release-manager', true], ['Tier: fast (sonnet/high)']],
+      is: 'Audits the release range against `.kds/project.md`, documents blockers with evidence, and drafts release notes. Approved blockers go back to [[orcastrator]] as briefs.',
+      next: ['landho', 'orcastrator']
+    },
+
+    'polly': {
+      accent: 'st-ship',
+      title: 'Polly [DOCS]',
+      tags: [['Ship\'s parrot', true], ['Pipeline: docs'], ['WRITES (docs only)']],
+      is: 'Keeps documentation synchronized with real code via a 3-step cycle: audit drift, edit docs only, and re-audit with fresh eyes. Also answers questions about how a project works by citing exact source files.',
+      when: [
+        'Sync README, guides, or references with the codebase → Runs [[pipe:docs]]',
+        'Ask how a project works → Reads docs and code, answers with sources; if docs are wrong, proposes a `docs` run'
+      ],
+      sections: [
+        { label: 'Never does', key: 'never', list: [
+          'Modify application code (documentation files only).',
+          'Document behavior it did not verify directly in the code.',
+          'Push or merge (hands its ready branch back to Orcastrator).'
+        ]}
+      ],
+      next: ['pipe:docs', 'local-merge']
+    },
+
+    'pipe:docs': {
+      accent: 'st-ship',
+      title: 'Pipeline: docs',
+      tags: [['Polly [DOCS]', true], ['WRITES'], ['3 steps']],
+      is: 'Audits drift between documentation and code (`audit-docs`), fixes every finding touching docs only (`fix-docs`), and independently re-audits (`verify-docs`).',
+      flows: [['@step:audit-docs', '@step:fix-docs', '@step:verify-docs', '@local-merge']],
+      next: ['step:audit-docs', 'step:fix-docs', 'step:verify-docs']
+    },
+
+    'step:audit-docs': {
+      accent: 'st-ship',
+      title: 'Step: audit-docs',
+      tags: [['Role: auditor (focus: docs)', true], ['Tier: fast']],
+      is: 'Compares repository documentation against the real implementation and lists every outdated or inaccurate claim.',
+      next: ['step:fix-docs']
+    },
+
+    'step:fix-docs': {
+      accent: 'st-ship',
+      title: 'Step: fix-docs',
+      tags: [['Role: fixer', true], ['Tier: fast']],
+      is: 'Closes each finding from the `audit-docs` report by editing documentation files exclusively.',
+      next: ['step:verify-docs']
+    },
+
+    'step:verify-docs': {
+      accent: 'st-ship',
+      title: 'Step: verify-docs',
+      tags: [['Role: auditor (focus: docs)', true], ['Tier: fast']],
+      is: 'Verifies finding by finding that every issue is closed and performs a fresh pass for any remaining drift.',
+      next: ['polly', 'local-merge']
+    },
+
+    /* ===== BAND 3: SHARED ENGINE ===== */
+    'stage:engine': {
+      accent: 'st-eng',
+      title: 'Shared Engine · kds-pipeline',
+      tags: [['skills/kds-pipeline/', true], ['12 roles · 5 tiers']],
+      is: 'All specialist bots (everyone except Orcastrator) share the `kds-pipeline` skill. Each bot acts as a **Run coordinator**: creating dependent tasks in Orca and dispatching a fresh worker for each step.',
+      next: ['eng:worktree', 'eng:tiers', 'eng:rubric', 'eng:reports', 'eng:recovery']
+    },
+
+    'eng:worktree': {
+      accent: 'st-eng',
+      title: '1. Isolated Worktree & compose-spec.sh',
+      tags: [['Isolation', true], ['parallel: 4']],
+      is: 'The first step of a Run creates an isolated worktree (`kds-<run_id>`, `--worktree new-top-level --setup skip`); all subsequent steps reuse it. Read-only steps run in parallel up to `parallel: 4`; write steps always run serially via `deps`.',
+      sections: [
+        { label: 'What compose-spec.sh bundles', key: 'spec', open: true, list: [
+          'Step identity, pipeline name, and `run_id`.',
+          'Full contents of `roles/<role>.md` and `focus` when applicable.',
+          'Full contents of `rubric.md` (for scoring/audits) or `project-template.md` (for profiling).',
+          'Complete brief / `workOrder`, git range, exact allowed input reports, and output report path.'
+        ]}
+      ],
+      next: ['eng:tiers', 'eng:reports']
+    },
+
+    'eng:tiers': {
+      accent: 'st-eng',
+      title: '2. Five Model Tiers (agent.yaml)',
+      tags: [['Default: claude', true], ['Multi-agent ready']],
+      is: 'Pipelines never hardcode a model name — they request a **tier**. Editing `skills/kds-pipeline/agent.yaml` before `scripts/install.sh` lets the whole crew run on Claude Code, Codex, Cursor, Copilot, or OpenCode.',
+      sections: [
+        { label: 'Default mapping', key: 'map', open: true, list: [
+          '`strong` → `opus` (`effort: high`): primary scorer, consensus, bug & security audits.',
+          '`write` → `opus` (`effort: medium`): spec drafting and final summary reports.',
+          '`fast` → `sonnet` (`effort: high`): implementation, tests, fixes, audits, and release-prep.',
+          '`light` → `haiku`: mechanical checks like `audit-dependencies`.',
+          '`second` → `sonnet` (`effort: high`), configurable to a different provider (e.g. `{ agent: codex }`) for cross-model scoring.'
+        ]}
+      ],
+      next: ['verify-scorers', 'eng:rubric']
+    },
+
+    'eng:rubric': {
+      accent: 'st-eng',
+      title: '3. 6-Dimension Quality Rubric',
+      tags: [['rubric.md (v1)', true], ['Target: ≥90 & no mustFix']],
+      is: 'Fixed scoring contract applied by scorers without inventing ad-hoc criteria. Every finding must cite verifiable evidence (`file:line` or command output) or gets dropped.',
+      sections: [
+        { label: 'Weights', key: 'weights', open: true, list: [
+          '`requirements` (30%): fulfills the entire brief, including edge cases and failure paths.',
+          '`tests` (20%): tests that genuinely fail if the new behavior is removed.',
+          '`security` (15%): validation, access control, injections, secrets, and safe failures.',
+          '`maintainability` (15%): matches repo conventions, simple and clear.',
+          '`operational` (10%): tests, lint, typecheck, and build pass with no leftover clutter.',
+          '`scope` (10%): only what was requested, no extra refactors or dependencies.'
+        ]},
+        { label: 'Severity & Verdicts', key: 'sev', list: [
+          'Critical (−15), Major (−8), Minor (−2) deducted inside their dimension.',
+          '`ready` (≥90 & empty `mustFix`) · `ready-with-caveats` (75–89 or ≥90 with `mustFix`) · `not-ready` (60–74) · `failing` (<60).'
+        ]}
+      ],
+      next: ['goal-loop', 'pipe:measure']
+    },
+
+    'eng:reports': {
+      accent: 'st-eng',
+      title: '4. Fresh Context & Reports',
+      tags: [['.kds/runs/<run_id>/reports/', true], ['worker_done']],
+      is: 'Every step runs in a brand-new worker session with zero carryover noise from earlier steps. The coordinator never rummages through repo files: it reads each `worker_done` summary and dispatches the next ready tasks.',
+      next: ['eng:worktree', 'eng:recovery']
+    },
+
+    'eng:recovery': {
+      accent: 'st-eng',
+      title: '5. Resilience to Interruptions & Limits',
+      tags: [['--retry-of', true], ['Zero duplicate work']],
+      is: 'If a worker hits a usage limit, Orca restarts, or a session drops, the Run and its Tasks remain alive in Orca. Completed steps are never repeated: the coordinator inspects `task-list --full --brief` and retries only the failed step with `--retry-of <dispatch_id>`.',
+      sections: [
+        { label: 'Protecting reports', key: 'keep', p: 'Keep Orca\'s automatic cleanup of merged worktrees disabled for KDS projects: each run\'s reports live exclusively inside its worktree.' }
+      ],
+      next: ['landho', 'safety-rules']
+    }
+  };
+
+  /* ===== 3. Scenarios for the interactive Flow Simulator ===== */
+  var SCENARIOS = {
+    onboard: {
+      title: 'Flow: New project (Onboarding)',
+      note: 'Mandatory first step on any repo: Chartbeard generates .kds/project.md by running real check commands. You review it before local merge.',
+      nodes: ['owner', 'orcastrator', 'gate-profile', 'gate-missing', 'chartbeard', 'pipe:onboard', 'step:profile', 'local-merge', 'eng:worktree', 'eng:reports'],
+      edges: ['owner-orcastrator', 'orc-gates', 'bus-trunk', 'bus-plan', 'onboard-profile', 'orcastrator-owner'],
+      trace: [
+        ['owner', 'You ask to onboard'],
+        ['orcastrator', 'Orcastrator checks bot'],
+        ['chartbeard', 'Chartbeard [SPEC]'],
+        ['pipe:onboard', 'onboard → profile'],
+        ['owner', 'Review .kds/project.md'],
+        ['local-merge', 'Orcastrator local merge']
+      ]
+    },
+    feature: {
+      title: 'Flow: New feature (Feature + Goal Loop)',
+      note: 'Large ideas go through Chartbeard (spec) first. Then ShipItFinn implements, adds tests, and loops verify ⇄ fix until reaching ≥90 with empty mustFix.',
+      nodes: ['owner', 'orcastrator', 'gate-vague', 'shipitfinn', 'pipe:feature', 'step:implement', 'step:tests', 'to-verify', 'pipe:verify', 'verify-audits', 'verify-scorers', 'goal-loop', 'human-loop', 'local-merge', 'eng:worktree', 'eng:tiers', 'eng:rubric'],
+      edges: ['owner-orcastrator', 'orc-gates', 'bus-trunk', 'bus-build', 'feat-impl', 'impl-tests', 'build-to-verify', 'audits-cons', 'scorers-cons', 'orcastrator-owner'],
+      trace: [
+        ['owner', 'Feature brief'],
+        ['orcastrator', 'Orcastrator delegates'],
+        ['shipitfinn', 'ShipItFinn [DEV]'],
+        ['step:implement', 'implement → tests'],
+        ['goal-loop', 'verify ⇄ fix (≥90)'],
+        ['local-merge', 'Your "yes" → local merge']
+      ]
+    },
+    bugfix: {
+      title: 'Flow: Fix a bug (Mandatory reproduction)',
+      note: 'Orcastrator asks for clear repro steps if vague. Fluke proves the bug with a failing test first; it never touches production code without a red test.',
+      nodes: ['owner', 'orcastrator', 'gate-vague', 'fluke', 'pipe:bugfix', 'step:reproduce', 'step:fix', 'to-verify', 'pipe:verify', 'verify-audits', 'verify-scorers', 'goal-loop', 'local-merge', 'eng:worktree', 'eng:rubric'],
+      edges: ['owner-orcastrator', 'orc-gates', 'bus-trunk', 'bus-build', 'bug-repro', 'repro-fix', 'build-to-verify', 'audits-cons', 'scorers-cons', 'orcastrator-owner'],
+      trace: [
+        ['owner', 'Report bug'],
+        ['gate-vague', 'Repro triage'],
+        ['fluke', 'Fluke [QA]'],
+        ['step:reproduce', 'reproduce (red test)'],
+        ['step:fix', 'fix (green)'],
+        ['goal-loop', 'verify ⇄ fix (≥90)'],
+        ['local-merge', 'Local merge']
+      ]
+    },
+    review: {
+      title: 'Flow: Review or score a branch (Read-only)',
+      note: 'Blamebeard never edits code: it runs 3 focused audits and 2 blind scorers settled by an evidence-checking consensus.',
+      nodes: ['owner', 'orcastrator', 'blamebeard', 'pipe:review', 'pipe:measure', 'verify-audits', 'verify-scorers', 'goal-loop', 'eng:tiers', 'eng:rubric', 'eng:reports'],
+      edges: ['owner-orcastrator', 'bus-trunk', 'bus-verify', 'audits-cons', 'scorers-cons', 'orcastrator-owner'],
+      trace: [
+        ['owner', 'Ask for review / score'],
+        ['orcastrator', 'Orcastrator delegates'],
+        ['blamebeard', 'Blamebeard [REV]'],
+        ['pipe:review', '3 audits + 2 scorers'],
+        ['goal-loop', 'Consensus + report']
+      ]
+    },
+    security: {
+      title: 'Flow: Security audit (Read-only)',
+      note: 'DavyLocker runs 3 parallel audits without exposing secret values. Findings you approve route back through Orcastrator to Fluke or ShipItFinn.',
+      nodes: ['owner', 'orcastrator', 'davylocker', 'pipe:security-audit', 'step:audit-security', 'step:audit-dependencies', 'step:audit-secrets', 'step:sec-report', 'sec-handoff', 'eng:tiers', 'eng:reports'],
+      edges: ['owner-orcastrator', 'bus-trunk', 'bus-sec', 'sec-fan', 'sec-to-rep', 'orcastrator-owner'],
+      trace: [
+        ['owner', 'Request audit'],
+        ['orcastrator', 'Orcastrator delegates'],
+        ['davylocker', 'DavyLocker [SEC]'],
+        ['pipe:security-audit', '3 parallel audits'],
+        ['step:sec-report', 'Prioritized report'],
+        ['sec-handoff', 'If approved → Fluke / ShipItFinn']
+      ]
+    },
+    release: {
+      title: 'Flow: Release readiness & worktree cleanup',
+      note: 'LandHo checks readiness since the last tag, lists blockers, and drafts release notes. It never tags or deploys.',
+      nodes: ['owner', 'orcastrator', 'landho', 'pipe:release', 'step:release-prep', 'eng:reports', 'eng:recovery'],
+      edges: ['owner-orcastrator', 'bus-trunk', 'bus-ship', 'rel-prep', 'orcastrator-owner'],
+      trace: [
+        ['owner', 'Ask for release check'],
+        ['orcastrator', 'Orcastrator delegates'],
+        ['landho', 'LandHo [REL]'],
+        ['step:release-prep', 'Readiness + version + notes'],
+        ['owner', 'You tag & ship']
+      ]
+    },
+    docs: {
+      title: 'Flow: Sync documentation with code',
+      note: 'Polly audits drift, edits documentation files only on its own branch, and re-audits with fresh eyes before handing back.',
+      nodes: ['owner', 'orcastrator', 'polly', 'pipe:docs', 'step:audit-docs', 'step:fix-docs', 'step:verify-docs', 'local-merge', 'eng:worktree'],
+      edges: ['owner-orcastrator', 'bus-trunk', 'bus-ship', 'docs-step1', 'docs-step2', 'docs-step3', 'orcastrator-owner'],
+      trace: [
+        ['owner', 'Ask to update docs'],
+        ['orcastrator', 'Orcastrator delegates'],
+        ['polly', 'Polly [DOCS]'],
+        ['step:audit-docs', 'audit → fix → verify'],
+        ['local-merge', 'Your "yes" → local merge']
+      ]
+    }
+  };
+
+  /* ===== 4. Render Crew Quick Cards ===== */
+  var CREW = [
+    { id: 'orcastrator', name: 'Orcastrator', code: 'LEAD', post: 'Captain', accent: 'st-cmd', desc: 'Single entry point: takes requests, writes briefs, delegates, gathers questions, and runs local merges.', pipes: ['coordinates'] },
+    { id: 'chartbeard', name: 'Chartbeard', code: 'SPEC', post: 'Navigator', accent: 'st-plan', desc: 'Onboards projects (.kds/project.md) and drafts specs challenged by a second reader.', pipes: ['onboard', 'spec'] },
+    { id: 'shipitfinn', name: 'ShipItFinn', code: 'DEV', post: 'Shipwright', accent: 'st-build', desc: 'Builds features and changes with tests and automatic iteration until crossing the ≥90 bar.', pipes: ['feature'] },
+    { id: 'fluke', name: 'Fluke', code: 'QA', post: 'Barnacle scraper', accent: 'st-build', desc: 'Proves every bug with a failing test before fixing it and verifying via the Goal Loop.', pipes: ['bugfix'] },
+    { id: 'blamebeard', name: 'Blamebeard', code: 'REV', post: 'Quartermaster', accent: 'st-verify', desc: 'Reviews and scores branches or PRs out of 100 with verifiable evidence. Never edits code.', pipes: ['review', 'measure'] },
+    { id: 'davylocker', name: 'DavyLocker', code: 'SEC', post: 'Master-at-arms', accent: 'st-sec', desc: 'Audits security, dependencies, and secrets in parallel without ever echoing secret values.', pipes: ['security-audit'] },
+    { id: 'landho', name: 'LandHo', code: 'REL', post: 'Bosun', accent: 'st-ship', desc: 'Evaluates release readiness, blockers, and draft notes, and cleans up selected old worktrees.', pipes: ['release'] },
+    { id: 'polly', name: 'Polly', code: 'DOCS', post: 'Ship\'s parrot', accent: 'st-ship', desc: 'Keeps documentation in sync with real code: audits drift, edits docs only, and re-audits.', pipes: ['docs'] }
+  ];
+
+  var crewGrid = document.getElementById('crewGrid');
+  CREW.forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'crew-card ' + c.accent;
+    b.dataset.open = c.id;
+    b.innerHTML =
+      '<div class="ctop"><span class="cname">' + c.name + '</span><span class="ccode">' + c.code + '</span></div>' +
+      '<div class="cpost">' + c.post + '</div>' +
+      '<div class="cdesc">' + c.desc + '</div>' +
+      '<div class="cpipes">' + c.pipes.map(function (p) { return '<code>' + p + '</code>'; }).join('') + '</div>';
+    crewGrid.appendChild(b);
+  });
+
+  /* ===== 5. Native Dialog Controller (with Safari light-dismiss fallback) ===== */
+  var dlg = document.getElementById('pop');
+  var dlgTitleBar = document.getElementById('pop-bar-title');
+  var dlgBody = document.getElementById('pop-body');
+  var dlgClose = document.getElementById('pop-close');
+  var dlgXa = document.getElementById('pop-xa');
+
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  function labelFor(id) {
+    return (DATA[id] && DATA[id].title) ? DATA[id].title.replace(/^Pipeline:\s*|^Step:\s*/i, '') : id;
+  }
+
+  function makeChip(id) {
+    var btn = el('button', 'chip', labelFor(id));
+    btn.type = 'button';
+    btn.dataset.go = id;
+    return btn;
+  }
+
+  function renderInline(parent, text) {
+    String(text).split(/(\*\*.+?\*\*|==.+?==|`.+?`|\[\[[^\]]+\]\])/).forEach(function (part) {
+      if (!part) return;
+      if (part.slice(0, 2) === '**') parent.appendChild(el('b', null, part.slice(2, -2)));
+      else if (part.slice(0, 2) === '==') parent.appendChild(el('mark', null, part.slice(2, -2)));
+      else if (part[0] === '`') parent.appendChild(el('code', null, part.slice(1, -1)));
+      else if (part.slice(0, 2) === '[[') parent.appendChild(makeChip(part.slice(2, -2)));
+      else parent.appendChild(document.createTextNode(part));
+    });
+  }
+
+  function syncExpandBtn() {
+    var ds = dlgBody.querySelectorAll('details.sec');
+    if (!ds.length) { dlgXa.hidden = true; return; }
+    dlgXa.hidden = false;
+    var allOpen = Array.prototype.every.call(ds, function (d) { return d.open; });
+    dlgXa.setAttribute('aria-expanded', String(allOpen));
+    dlgXa.textContent = allOpen ? 'Collapse all' : 'Expand all';
+  }
+
+  dlgXa.addEventListener('click', function () {
+    var ds = dlgBody.querySelectorAll('details.sec');
+    var shouldOpen = dlgXa.getAttribute('aria-expanded') !== 'true';
+    ds.forEach(function (d) { d.open = shouldOpen; });
+    syncExpandBtn();
+  });
+
+  function openNode(id) {
+    var d = DATA[id];
+    if (!d) return;
+    dlg.className = 'sm ' + (d.accent || 'st-cmd');
+    dlgTitleBar.textContent = d.title;
+    dlgBody.textContent = '';
+
+    var h1 = el('h1', null, d.title);
+    h1.id = 'pop-title';
+    dlgBody.appendChild(h1);
+
+    if (d.tags && d.tags.length) {
+      var tags = el('div', 'tags');
+      d.tags.forEach(function (t) {
+        tags.appendChild(el('span', 'tag' + (t[1] ? ' k' : ''), t[0]));
+      });
+      dlgBody.appendChild(tags);
+    }
+
+    if (d.is) {
+      dlgBody.appendChild(el('h2', 'sec-h', 'What it does'));
+      var p = el('p');
+      renderInline(p, d.is);
+      dlgBody.appendChild(p);
+    }
+
+    if (d.when && d.when.length) {
+      dlgBody.appendChild(el('h2', 'sec-h', 'When it runs / how it routes'));
+      var ul = el('ul', 'wl');
+      d.when.forEach(function (item) {
+        var li = el('li');
+        var idx = item.indexOf('→');
+        if (idx < 0) {
+          var s0 = el('span', 'wc');
+          renderInline(s0, item);
+          li.appendChild(s0);
+        } else {
+          var left = el('span', 'wc');
+          renderInline(left, item.slice(0, idx).trim());
+          var right = el('span', 'wu');
+          renderInline(right, item.slice(idx + 1).trim());
+          li.appendChild(left);
+          li.appendChild(el('span', 'ar', '→'));
+          li.appendChild(right);
+        }
+        ul.appendChild(li);
+      });
+      dlgBody.appendChild(ul);
+    }
+
+    if (d.flows && d.flows.length) {
+      dlgBody.appendChild(el('h2', 'sec-h', 'Execution flow'));
+      d.flows.forEach(function (flow) {
+        var row = el('div', 'fl');
+        flow.forEach(function (tk, i) {
+          if (i) row.appendChild(el('span', 'ar', '→'));
+          if (tk[0] === '@') {
+            row.appendChild(makeChip(tk.slice(1)));
+          } else {
+            var pill = el('span', 'pill');
+            renderInline(pill, tk);
+            row.appendChild(pill);
+          }
+        });
+        dlgBody.appendChild(row);
+      });
+    }
+
+    if (d.example && d.example.length) {
+      dlgBody.appendChild(el('h2', 'sec-h', 'Example'));
+      var ex = el('div', 'ex');
+      d.example.forEach(function (r) {
+        var row = el('div', 'exr');
+        row.appendChild(el('b', null, r[0]));
+        if (r[2] === 'code') {
+          row.appendChild(el('code', null, r[1]));
+        } else if (Array.isArray(r[1])) {
+          var ol = el('ol');
+          r[1].forEach(function (step) {
+            var li = el('li');
+            renderInline(li, step);
+            ol.appendChild(li);
+          });
+          row.appendChild(ol);
+        } else {
+          var sp = el('span');
+          renderInline(sp, r[1]);
+          row.appendChild(sp);
+        }
+        ex.appendChild(row);
+      });
+      dlgBody.appendChild(ex);
+    }
+
+    if (d.sections && d.sections.length) {
+      d.sections.forEach(function (sec) {
+        var det = el('details', 'sec');
+        if (sec.open) det.open = true;
+        var sum = el('summary');
+        sum.appendChild(el('span', 'sl', sec.label));
+        var peekText = sec.list ? (sec.list.length + ' items') : (sec.p ? sec.p.slice(0, 62) + '…' : '');
+        if (peekText) sum.appendChild(el('span', 'sp', peekText));
+        det.appendChild(sum);
+        var sb = el('div', 'sb');
+        if (sec.p) {
+          var sp = el('p');
+          renderInline(sp, sec.p);
+          sb.appendChild(sp);
+        }
+        if (sec.list) {
+          var lu = el('ul');
+          sec.list.forEach(function (it) {
+            var li = el('li');
+            renderInline(li, it);
+            lu.appendChild(li);
+          });
+          sb.appendChild(lu);
+        }
+        det.appendChild(sb);
+        det.addEventListener('toggle', syncExpandBtn);
+        dlgBody.appendChild(det);
+      });
+    }
+
+    if (d.next && d.next.length) {
+      dlgBody.appendChild(el('h2', 'sec-h', 'Connects to'));
+      var hl = el('div', 'hl');
+      d.next.forEach(function (nid) { hl.appendChild(makeChip(nid)); });
+      dlgBody.appendChild(hl);
+    }
+
+    syncExpandBtn();
+    highlightSelected(id);
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+
+  dlgClose.addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) {
+    var go = e.target.closest && e.target.closest('[data-go]');
+    if (go) openNode(go.dataset.go);
+  });
+  dlg.addEventListener('close', function () {
+    dlg.returnValue = '';
+    highlightSelected(null);
+  });
+
+  /* Mandatory Safari light-dismiss fallback when closedby is unsupported */
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    var outside = function (e, dialog) {
+      var r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    var pressedOutside = false;
+    dlg.addEventListener('pointerdown', function (e) { pressedOutside = outside(e, dlg); });
+    dlg.addEventListener('pointerup', function (e) {
+      if (pressedOutside && outside(e, dlg)) dlg.close();
+      pressedOutside = false;
+    });
+  }
+
+  function highlightSelected(id) {
+    document.querySelectorAll('#map .sel').forEach(function (el) { el.classList.remove('sel'); });
+    if (id) {
+      var target = document.querySelector('#map [data-id="' + CSS.escape(id) + '"]');
+      if (target) target.classList.add('sel');
+    }
+  }
+
+  /* ===== 6. Search, Filter, & Scenario Simulator ===== */
+  var svg = document.getElementById('map');
+  var allNodes = Array.prototype.slice.call(svg.querySelectorAll('[data-id]'));
+  var allEdges = Array.prototype.slice.call(svg.querySelectorAll('[data-edge]'));
+  var searchInput = document.getElementById('q');
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.seg button[data-f]'));
+  var simBtns = Array.prototype.slice.call(document.querySelectorAll('.sim-btn[data-sim]'));
+  var traceBar = document.getElementById('traceBar');
+
+  var state = { q: '', filter: 'all', sim: 'all' };
+
+  function nodeMatchesQuery(node, q) {
+    if (!q) return true;
+    var id = node.dataset.id || '';
+    var text = (node.textContent || '').toLowerCase();
+    var d = DATA[id];
+    var blob = id.toLowerCase() + ' ' + text + ' ' + (d ? (d.title + ' ' + (d.is || '') + ' ' + (d.tags || []).map(function (t) { return t[0]; }).join(' ')).toLowerCase() : '');
+    return blob.indexOf(q) !== -1;
+  }
+
+  function applyVisualState() {
+    var q = state.q.trim().toLowerCase();
+    var f = state.filter;
+    var sim = state.sim !== 'all' ? SCENARIOS[state.sim] : null;
+    var simNodeSet = sim ? new Set(sim.nodes) : null;
+    var simEdgeSet = sim ? new Set(sim.edges) : null;
+
+    allNodes.forEach(function (n) {
+      var id = n.dataset.id;
+      var tags = (n.dataset.tags || 'all').split(' ');
+      var isStage = id.indexOf('stage:') === 0;
+      var matchF = (f === 'all') || isStage || tags.indexOf(f) !== -1;
+      var matchQ = nodeMatchesQuery(n, q);
+      var matchSim = !simNodeSet || simNodeSet.has(id) || isStage;
+
+      var dim = !(matchF && matchQ && matchSim);
+      n.classList.toggle('dim', dim);
+      n.classList.toggle('active', !!(simNodeSet && simNodeSet.has(id) && !dim));
+    });
+
+    allEdges.forEach(function (e) {
+      var eid = e.dataset.edge;
+      if (simEdgeSet) {
+        var hi = simEdgeSet.has(eid);
+        e.classList.toggle('hi', hi);
+        e.classList.toggle('dim', !hi);
+      } else {
+        e.classList.remove('hi');
+        e.classList.toggle('dim', !!(q || f !== 'all'));
+      }
+    });
+
+    if (sim) {
+      traceBar.hidden = false;
+      traceBar.textContent = '';
+      traceBar.appendChild(el('span', 'trace-title', sim.title + ':'));
+      sim.trace.forEach(function (step, idx) {
+        if (idx) traceBar.appendChild(el('span', 'trace-ar', '→'));
+        var btn = el('button', 'trace-step', step[1]);
+        btn.type = 'button';
+        btn.addEventListener('click', function () { openNode(step[0]); });
+        traceBar.appendChild(btn);
+      });
+      traceBar.appendChild(el('p', 'trace-note', sim.note));
+    } else {
+      traceBar.hidden = true;
+    }
+  }
+
+  searchInput.addEventListener('input', function () {
+    state.q = searchInput.value;
+    applyVisualState();
+  });
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.filter = btn.dataset.f;
+      filterBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      applyVisualState();
+    });
+  });
+
+  function setScenario(simKey) {
+    state.sim = simKey;
+    simBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.sim === simKey)); });
+    applyVisualState();
+  }
+
+  simBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () { setScenario(btn.dataset.sim); });
+  });
+
+  document.addEventListener('click', function (e) {
+    var openBtn = e.target.closest && e.target.closest('[data-open]');
+    if (openBtn) { openNode(openBtn.dataset.open); return; }
+    var simJump = e.target.closest && e.target.closest('[data-sim-jump]');
+    if (simJump) {
+      setScenario(simJump.dataset.simJump);
+      document.getElementById('hero').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+
+  /* ===== 7. Canvas Pan/Zoom + Fullscreen + Node click/keyboard ===== */
+  var hero = document.getElementById('hero');
+  var sc = document.getElementById('sc');
+  var cvOn = document.getElementById('cv-on');
+  var cvc = document.getElementById('cvc');
+  var fsb = document.getElementById('fsb');
+  var fst = document.getElementById('fst');
+
+  var vb0 = [0, 0, 1860, 1110];
+  var canvasMode = false;
+  var cam = { cx: 930, cy: 555, k: 0.72 };
+  var dragging = false;
+  var moved = false;
+  var dragStart = null;
+
+  function applyCam() {
+    var W = sc.clientWidth || 1000;
+    var H = sc.clientHeight || 620;
+    svg.setAttribute('viewBox', (cam.cx - W / (2 * cam.k)) + ' ' + (cam.cy - H / (2 * cam.k)) + ' ' + (W / cam.k) + ' ' + (H / cam.k));
+  }
+  function fitCam() {
+    var W = sc.clientWidth || 1000;
+    var H = sc.clientHeight || 620;
+    cam.k = Math.min((W - 24) / vb0[2], (H - 24) / vb0[3]);
+    cam.cx = vb0[2] / 2;
+    cam.cy = vb0[3] / 2;
+    applyCam();
+  }
+  function zoomAt(factor, sx, sy) {
+    var W = sc.clientWidth || 1000;
+    var H = sc.clientHeight || 620;
+    if (sx == null) { sx = W / 2; sy = H / 2; }
+    var wx = cam.cx + (sx - W / 2) / cam.k;
+    var wy = cam.cy + (sy - H / 2) / cam.k;
+    var nk = Math.min(3.2, Math.max(0.28, cam.k * factor));
+    cam.k = nk;
+    cam.cx = wx - (sx - W / 2) / nk;
+    cam.cy = wy - (sy - H / 2) / nk;
+    applyCam();
+  }
+
+  cvOn.addEventListener('click', function () {
+    canvasMode = !canvasMode;
+    hero.classList.toggle('cv', canvasMode);
+    cvOn.setAttribute('aria-pressed', String(canvasMode));
+    cvc.hidden = !canvasMode;
+    if (canvasMode) fitCam();
+    else svg.setAttribute('viewBox', vb0.join(' '));
+  });
+
+  document.getElementById('cv-in').addEventListener('click', function () { zoomAt(1.25); });
+  document.getElementById('cv-out').addEventListener('click', function () { zoomAt(0.8); });
+  document.getElementById('cv-fit').addEventListener('click', fitCam);
+  document.getElementById('cv-reset').addEventListener('click', fitCam);
+
+  sc.addEventListener('pointerdown', function (e) {
+    if (!canvasMode || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    dragging = true;
+    moved = false;
+    dragStart = { x: e.clientX, y: e.clientY, cx: cam.cx, cy: cam.cy };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging || !dragStart) return;
+    var dx = e.clientX - dragStart.x;
+    var dy = e.clientY - dragStart.y;
+    if (!moved && Math.hypot(dx, dy) > 5) {
+      moved = true;
+      hero.classList.add('grabbing');
+    }
+    if (moved) {
+      cam.cx = dragStart.cx - dx / cam.k;
+      cam.cy = dragStart.cy - dy / cam.k;
+      applyCam();
+    }
+  });
+  window.addEventListener('pointerup', function () {
+    dragging = false;
+    dragStart = null;
+    hero.classList.remove('grabbing');
+  });
+
+  sc.addEventListener('wheel', function (e) {
+    if (!canvasMode) return;
+    e.preventDefault();
+    var r = sc.getBoundingClientRect();
+    var factor = Math.exp(-e.deltaY * 0.0022);
+    zoomAt(factor, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+
+  window.addEventListener('resize', function () { if (canvasMode) applyCam(); });
+
+  /* Fullscreen toggle with CSS fallback */
+  fsb.addEventListener('click', function () {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else if (hero.classList.contains('exp')) {
+      hero.classList.remove('exp');
+      fst.textContent = 'Fullscreen';
+      if (canvasMode) setTimeout(fitCam, 40);
+    } else if (hero.requestFullscreen) {
+      hero.requestFullscreen().catch(function () {
+        hero.classList.add('exp');
+        fst.textContent = 'Exit';
+        if (canvasMode) setTimeout(fitCam, 40);
+      });
+    } else {
+      hero.classList.add('exp');
+      fst.textContent = 'Exit';
+      if (canvasMode) setTimeout(fitCam, 40);
+    }
+  });
+  document.addEventListener('fullscreenchange', function () {
+    fst.textContent = document.fullscreenElement ? 'Exit' : 'Fullscreen';
+    if (canvasMode) setTimeout(fitCam, 60);
+  });
+
+  /* Click & keyboard on SVG nodes */
+  svg.addEventListener('click', function (e) {
+    if (moved) { moved = false; return; }
+    var target = e.target.closest && e.target.closest('[data-id]');
+    if (target) openNode(target.dataset.id);
+  });
+  svg.addEventListener('keydown', function (e) {
+    var target = e.target.closest && e.target.closest('[data-id]');
+    if (target && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      openNode(target.dataset.id);
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
