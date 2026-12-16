@@ -60,11 +60,31 @@ for bot in "$@"; do
   fi
   cp "$src/SOUL.md" "$dst/SOUL.md"
   mkdir -p "$dst/skills"
+  # An agent.yaml edited in the bot's home survives updates; an untouched one is replaced.
+  yaml="$dst/skills/kds-pipeline/agent.yaml"
+  keep=""
+  if [ -f "$yaml" ] && ! cmp -s "$yaml" "$root/skills/kds-pipeline/agent.yaml" && ! cmp -s "$yaml" "$yaml.shipped"; then
+    keep="$(mktemp)"
+    cp "$yaml" "$keep"
+  fi
   rm -rf "$dst/skills/kds-pipeline"
   cp -R "$root/skills/kds-pipeline" "$dst/skills/"
+  cp "$yaml" "$yaml.shipped"
+  if [ -n "$keep" ]; then
+    mv "$keep" "$yaml"
+    echo "  kept $bot's own agent.yaml; delete $yaml and install again to take the repository's"
+  fi
   echo "installed $bot"
   # A running bot session keeps the soul and skill it started with until told to reread them.
   name="$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\(.*\)",*[[:space:]]*$/\1/p' "$dst/bot.json" | head -1)"
+  # The model and effort the bot itself runs on, when crew.yaml names them.
+  set -- $(awk -v want="$name" '
+    /^  - name:/ { sub(/^  - name: */, ""); on = ($0 == want) }
+    on && /^    (model|effort):/ { sub(/:/, "", $1); print "--" $1, $2 }' "$root/skills/kds-pipeline/crew.yaml")
+  if [ $# -gt 0 ]; then
+    "$orca_cli" bot set --bot "$name" "$@" >/dev/null 2>&1 ||
+      printf '  could not set %s; run: %s bot set --bot "%s" %s\n' "$name" "$orca_cli" "$name" "$*"
+  fi
   note="Your SOUL.md and skills/kds-pipeline/SKILL.md were just reinstalled from the Killer Dev Squad repository. Read both again now and follow them from here on."
   "$orca_cli" orchestration send --to "bot:$name" --type status --subject "Your soul and pipeline skill changed" --body "$note" >/dev/null 2>&1 ||
     printf '  could not tell %s; run this from a terminal inside Orca:\n  %s orchestration send --to "bot:%s" --type status --subject "Your soul and pipeline skill changed" --body "%s"\n' "$name" "$orca_cli" "$name" "$note"

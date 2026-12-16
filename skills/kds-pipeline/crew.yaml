@@ -4,6 +4,9 @@
 # `link` is the bot's Orca share link. A bot added from its link arrives complete,
 # with its soul and this skill. While `link` is empty, the bot is proposed as a card
 # and filled afterwards from the repository with `scripts/install.sh <name>`.
+#
+# `model` and `effort` are optional and set what the bot itself runs on (its workers
+# follow agent.yaml). `scripts/install.sh` applies them; left out, the bot keeps its own.
 crew:
   - name: Orcastrator [LEAD]
     code: LEAD
@@ -43,5 +46,7 @@ crew:
   - name: Polly [DOCS]
     code: DOCS
     purpose: "Ship's parrot of the Killer Dev Squad: keeps each project's documentation in step with its code."
-    pipelines: [docs]
+    pipelines: [docs, docs-audit]
+    model: sonnet
+    effort: high
     link:

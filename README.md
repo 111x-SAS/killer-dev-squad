@@ -29,7 +29,9 @@ The crew is set up for Claude Code. It can run on any agent Orca supports for bo
 | **Fluke [QA]** | Barnacle scraper | Proves bugs with a failing test, then fixes them | `bugfix` |
 | **DavyLocker [SEC]** | Master-at-arms | Audits security, dependencies and secrets | `security-audit` |
 | **LandHo [REL]** | Bosun | Says whether a branch can be released; drafts the notes | `release` |
-| **Polly [DOCS]** | Ship's parrot | Keeps documentation in step with the code | `docs` |
+| **Polly [DOCS]** | Ship's parrot | Keeps documentation in step with the code | `docs`, `docs-audit` |
+
+Ask Orcastrator for scheduled audits of a project and every week it asks you whether to run them. On your yes it runs `security-audit` and `docs-audit`; both only report.
 
 The code in brackets says what each bot does at a glance. You talk to Orcastrator. It asks you before any
 pipeline that writes code, and every question from the crew reaches you through it. Every bot answers in
@@ -62,13 +64,14 @@ Each run's reports stay in the run's workspace, under `.kds/runs/<run_id>/report
 | `security-audit` | no | Security, dependency and secrets audits merged into one page |
 | `release` | no | Release readiness, blockers, proposed version and draft release notes |
 | `docs` | yes | Audit the docs against the code, fix what drifted, then re-audit |
+| `docs-audit` | no | List the docs that drifted from the code, without fixing them |
 
 Pipelines that write code commit on the run's own branch. The crew never pushes. When a branch is ready,
 Orcastrator asks you; on your yes it merges the branch locally and runs the project's checks.
 
 ## Requirements
 
-- [Orca](https://orca.dev) 1.4.282 or later, with orchestration turned on (Settings → Experimental).
+- [Orca](https://orca.dev) 1.4.304 or later, with orchestration turned on (Settings → Experimental).
 - Recommended: turn on **Resume work on restart** in Orca's settings, so workers cut by a restart or a usage limit go back to their conversations by themselves.
 - A coding agent Orca can run, installed and signed in. Claude Code is the default; `orca agent installed` lists what you have.
 - macOS or Linux for `scripts/install.sh` (on Windows, run it in WSL).
@@ -89,7 +92,8 @@ To install the whole crew at once, create the eight bots with the names in the t
 ### Updating
 
 Pull the repository and run `scripts/install.sh` again. It replaces each bot's soul and skill; the first
-install keeps the soul a bot had before as `SOUL.md.bak`. Memory, items and chats are not touched.
+install keeps the soul a bot had before as `SOUL.md.bak`. Memory, items and chats are not touched. An `agent.yaml` you edited in a bot's home is kept, and a bot whose entry
+in `crew.yaml` names a `model` or `effort` is set to them.
 
 A running bot keeps the soul and skill it started with, so after installing each one the script sends it
 a message to read both again. Run it from a terminal inside Orca: elsewhere the message cannot be sent,
