@@ -1,6 +1,6 @@
 ---
 name: kds-pipeline
-description: Runs a Killer Dev Squad pipeline (onboard, spec, feature, bugfix, review, measure, security-audit, release, docs) as an Orca Run with a fresh worker per step, and returns the result and the reports.
+description: Runs a Killer Dev Squad pipeline (onboard, spec, feature, bugfix, review, measure, security-audit, release, docs, docs-audit) as an Orca Run with a fresh worker per step, and returns the result and the reports.
 ---
 
 # Running a pipeline
@@ -21,6 +21,7 @@ you never do a step's work yourself.
 | `security-audit` | no | Security, dependency and secrets audits of a repository or a range |
 | `release` | no | Release readiness, blockers, proposed version and draft notes |
 | `docs` | yes | Find docs that drifted from the code, fix them, and re-audit |
+| `docs-audit` | no | List the docs that drifted from the code, without fixing them |
 
 Before you start, load Orca's guide: `orca skills get orchestration`.
 
@@ -36,7 +37,7 @@ A worker must not read or write outside its workspace. Nothing enforces this: it
 ## Inputs you need
 
 - The pipeline to run and the project (its id comes from `orca repo list`).
-- The brief. For `review` and `measure`, also the commit range or branch to look at. When the range delivers only part of a spec, the brief says which tasks it covers. For `security-audit`, `release` and `docs`, the range is the whole repository unless your owner names one.
+- The brief. For `review` and `measure`, also the commit range or branch to look at. When the range delivers only part of a spec, the brief says which tasks it covers. For `security-audit`, `release`, `docs` and `docs-audit`, the range is the whole repository unless your owner names one.
 
 If one is missing, ask before creating anything. A step that finds no `.kds/project.md` fails and says so: run `onboard` first.
 After `onboard`, the profile lives on that run's branch until your owner merges it. Say so in your answer; until it is merged, start other runs on this project with `--base-branch <that branch>`.
@@ -74,6 +75,8 @@ Pass `--environment local --run <run_id>` to every `task-create`, `task-list` an
    - for a pipeline with a `goal`: the score of every round in order (`78 → 86 → 92`) and the stop rule that ended the loop;
    - the branch that holds the work: the run's own branch for a pipeline that writes, the branch you were asked to look at for one that only reads;
    - the run's workspace and the reports' path inside it. The reports exist only there, so leave the workspace in place: removing it is your owner's call.
+   When you track the job as an item, keep the report there too, because workspaces get cleaned up: save what the last step's `worker_done` brought as `runs/<run_id>/report.md` in your home and attach it with
+   `orca bot item comment <n> --text "Report of <run_id>" --file <that file>`.
    A pipeline with no `goal` ends with its last step. If that step leaves findings open, report them and stop: another run is your owner's call.
 
 ## When a run is interrupted

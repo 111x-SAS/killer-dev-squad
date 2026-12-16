@@ -1,0 +1,9 @@
+# Lists the docs that no longer match the code. Read-only.
+name: docs-audit
+description: Audit the docs against the code and report what drifted
+writes: false
+steps:
+  - name: audit-docs
+    role: auditor
+    focus: docs
+    tier: fast
