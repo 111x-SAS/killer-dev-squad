@@ -317,7 +317,7 @@ footer p + p { margin-block-start: 0.5rem; }
             <th scope="row"><span class="name">Polly</span><span class="code">DOCS</span><span class="pun">Repeats what the code says.</span></th>
             <td>Ship's parrot</td>
             <td>Keeps documentation in step with the code.</td>
-            <td><code>docs</code></td>
+            <td><code>docs</code> <code>docs-audit</code></td>
           </tr>
         </tbody>
       </table>
@@ -351,7 +351,7 @@ footer p + p { margin-block-start: 0.5rem; }
 
 <section aria-labelledby="pipes-title">
   <div class="wrap">
-    <h2 id="pipes-title">Ten pipelines</h2>
+    <h2 id="pipes-title">Eleven pipelines</h2>
     <p class="lede">A pipeline is a short list of steps. Each step runs in its own session and its own git worktree, and ends in a report.</p>
 
     <ul class="pipes">
@@ -360,12 +360,14 @@ footer p + p { margin-block-start: 0.5rem; }
       <li><code>feature</code><span class="kind">writes</span><p>Implements a brief, tests it, then verifies and fixes up to the target.</p></li>
       <li><code>bugfix</code><span class="kind">writes</span><p>Reproduces a bug with a failing test, fixes it, then scores the fix.</p></li>
       <li><code>docs</code><span class="kind">writes</span><p>Finds docs that drifted from the code, fixes them, and audits again.</p></li>
+      <li><code>docs-audit</code><span class="kind">reads</span><p>Lists the docs that drifted from the code, without changing them.</p></li>
       <li><code>review</code><span class="kind">reads</span><p>Three focused audits and an independent score, on one page.</p></li>
       <li><code>measure</code><span class="kind">reads</span><p>The score alone: two scorers and a verified consensus.</p></li>
       <li><code>verify</code><span class="kind">reads</span><p>Three audits and two scorers settled by one consensus. It closes every build and every fix.</p></li>
       <li><code>security-audit</code><span class="kind">reads</span><p>Security, dependency and secrets audits of a repository.</p></li>
       <li><code>release</code><span class="kind">reads</span><p>Release readiness, blockers, proposed version and draft notes.</p></li>
     </ul>
+    <p class="note">Ask for weekly audits of a project and every week the captain asks whether to run them. On your yes it runs <code>security-audit</code> and <code>docs-audit</code>.</p>
   </div>
 </section>
 
