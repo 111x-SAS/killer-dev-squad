@@ -48,7 +48,8 @@ site/index.html          the landing page, one static file
 ```
 
 Each project carries its own profile in `.kds/project.md` (stack, check commands, target score).
-Each run's reports stay in the run's workspace, under `.kds/runs/<run_id>/reports/`.
+Each run's reports stay in the run's workspace, under `.kds/runs/<run_id>/reports/`. When the run has an item, the bot
+also attaches the final report to it.
 
 ## Pipelines
 
@@ -106,7 +107,7 @@ The crew runs your project's own commands: install, tests, typecheck, and whatev
 
 - **Review `.kds/project.md` before you merge it.** Check every command listed there. A build, a dev server or a preview can reach live services even with fake environment variables, for example when the code has a production URL written into it. Anything that does belongs under *Do not touch*.
 - **Start with a copy you can throw away**, with no git remote and its deploy scripts removed, until you trust the profile.
-- **Keep Orca's workspace cleanup rules off for these projects**, or at least the one that removes workspaces whose branch was merged. A run's reports live only in its workspace, so that rule deletes them after every merge. `orca workspace cleanup preview` shows what the rules would remove.
+- **Keep Orca's workspace cleanup rules off for these projects**, or at least the one that removes workspaces whose branch was merged. A run's step reports live only in its workspace (the item keeps at most the final one), so that rule deletes them after every merge. `orca workspace cleanup preview` shows what the rules would remove.
 - **The crew never pushes or deploys; only Orcastrator merges, locally, after your yes**, and reads only its own workspace. These are rules every task carries, not sandboxing: an agent can still break them, so keep the first runs where a mistake costs nothing.
 
 ## Using another agent

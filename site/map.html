@@ -13,7 +13,7 @@ try {
 } catch (e) {}
 </script>
 <title>Killer Dev Squad — Interactive Bot & Flow Map</title>
-<meta name="description" content="Interactive visual map showing how Orcastrator coordinates and routes requests across the 7 specialist bots and 10 pipelines of Killer Dev Squad.">
+<meta name="description" content="Interactive visual map showing how Orcastrator coordinates and routes requests across the 7 specialist bots and 11 pipelines of Killer Dev Squad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -894,7 +894,7 @@ details.sec .sb { padding: 4px 14px 12px; }
       </svg>
       <span>Killer Dev Squad</span>
     </a>
-    <span class="pill-meta">8 bots · 10 pipelines · 12 roles · 5 tiers</span>
+    <span class="pill-meta">8 bots · 11 pipelines · 12 roles · 5 tiers</span>
     <span class="sp"></span>
     <a class="btn" href="./">← Overview</a>
     <button class="btn theme-toggle" id="themeBtn" type="button" aria-label="Toggle light or dark theme">
@@ -1444,8 +1444,8 @@ details.sec .sb { padding: 4px 14px 12px; }
           <rect class="badge-bg" x="1764" y="597" width="56" height="14" rx="7"/>
           <text class="badge-txt" x="1792" y="607" text-anchor="middle">WRITES</text>
           <text class="nn" x="1514" y="625">docs</text>
-          <text class="nt" x="1514" y="642">Finds docs that drifted from code, updates</text>
-          <text class="nt" x="1514" y="658">them on a branch, and audits again</text>
+          <text class="nt" x="1514" y="642">Fixes drifted docs on a branch, re-audits.</text>
+          <text class="nt" x="1514" y="658">docs-audit: report only, no changes.</text>
         </g>
 
         <path class="arr" data-grp="ship" data-edge="docs-step1" d="M1556 676 V698" marker-end="url(#ah)"/>
@@ -1668,14 +1668,15 @@ details.sec .sb { padding: 4px 14px 12px; }
         'Branch or PR review / scoring → Routes to [[blamebeard]] (`review` or `measure`)',
         'Security, dependency, or secret audit → Routes to [[davylocker]] (`security-audit`)',
         'Release readiness check or worktree cleanup → Routes to [[landho]] (`release`)',
-        'Sync documentation with code → Routes to [[polly]] (`docs`)'
+        'Sync documentation with code → Routes to [[polly]] (`docs`, or `docs-audit` to only report)',
+        'Weekly audits you asked for → Asks you each week; on your yes, [[davylocker]] runs `security-audit` and [[polly]] `docs-audit`'
       ],
       flows: [
         ['@owner', '@orcastrator', '@gate-vague', '@gate-profile', '@gate-missing', 'orca orchestration send --type question', 'Specialist bot']
       ],
       example: [
         ['Internal command', 'orca orchestration send --to "ShipItFinn [DEV]" --type question ...', 'code'],
-        ['Tracking', ['Saves the requester reply command on the item.', 'Marks the item `waiting` and schedules a 4h reminder (`orca automations create`).', 'When the bot replies, updates the item or asks you whether to merge the branch.']]
+        ['Tracking', ['Saves the requester reply command on the item.', 'Marks the item `waiting` and schedules a 4h reminder (`orca automations create`), removed before the item closes.', 'When the bot replies, updates the item or asks you whether to merge the branch.']]
       ],
       sections: [
         { label: 'Never does', key: 'never', list: [
@@ -2200,8 +2201,8 @@ details.sec .sb { padding: 4px 14px 12px; }
     'polly': {
       accent: 'st-ship',
       title: 'Polly [DOCS]',
-      tags: [['Ship\'s parrot', true], ['Pipeline: docs'], ['WRITES (docs only)']],
-      is: 'Keeps documentation synchronized with real code via a 3-step cycle: audit drift, edit docs only, and re-audit with fresh eyes. Also answers questions about how a project works by citing exact source files.',
+      tags: [['Ship\'s parrot', true], ['Pipelines: docs, docs-audit'], ['WRITES (docs only)']],
+      is: 'Keeps documentation synchronized with real code via a 3-step cycle: audit drift, edit docs only, and re-audit with fresh eyes. When only a report is wanted, `docs-audit` lists the drift and changes nothing. Also answers questions about how a project works by citing exact source files.',
       when: [
         'Sync README, guides, or references with the codebase → Runs [[pipe:docs]]',
         'Ask how a project works → Reads docs and code, answers with sources; if docs are wrong, proposes a `docs` run'
@@ -2442,7 +2443,7 @@ details.sec .sb { padding: 4px 14px 12px; }
     { id: 'blamebeard', name: 'Blamebeard', code: 'REV', post: 'Quartermaster', accent: 'st-verify', desc: 'Reviews and scores branches or PRs out of 100 with verifiable evidence. Never edits code.', pipes: ['review', 'measure'] },
     { id: 'davylocker', name: 'DavyLocker', code: 'SEC', post: 'Master-at-arms', accent: 'st-sec', desc: 'Audits security, dependencies, and secrets in parallel without ever echoing secret values.', pipes: ['security-audit'] },
     { id: 'landho', name: 'LandHo', code: 'REL', post: 'Bosun', accent: 'st-ship', desc: 'Evaluates release readiness, blockers, and draft notes, and cleans up selected old worktrees.', pipes: ['release'] },
-    { id: 'polly', name: 'Polly', code: 'DOCS', post: 'Ship\'s parrot', accent: 'st-ship', desc: 'Keeps documentation in sync with real code: audits drift, edits docs only, and re-audits.', pipes: ['docs'] }
+    { id: 'polly', name: 'Polly', code: 'DOCS', post: 'Ship\'s parrot', accent: 'st-ship', desc: 'Keeps documentation in sync with real code: audits drift, edits docs only, and re-audits.', pipes: ['docs', 'docs-audit'] }
   ];
 
   var crewGrid = document.getElementById('crewGrid');
