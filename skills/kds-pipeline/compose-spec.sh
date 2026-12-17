@@ -29,6 +29,10 @@ case $role in
   scorer | consensus | auditor | adversary | structure-critic) printf '\n---\n\n'; cat "$here/rubric.md" ;;
   profiler) printf '\n---\n\n# Profile template\n\n'; cat "$here/project-template.md" ;;
 esac
+case $role in
+  auditor | adversary | structure-critic)
+    printf '\nYou use the rubric for severity only. Do not write a `quality-score` block or any score: the scorers do that, and a score in your report would bias the step that reads it.\n' ;;
+esac
 
 printf '\n---\n\n# Brief\n\n'
 cat "$brief"
