@@ -17,7 +17,8 @@ you never do a step's work yourself.
 | `bugfix` | yes | Prove a bug with a failing test, fix it, then score and fix |
 | `review` | no | Findings plus a verified score for a branch or commit range |
 | `measure` | no | The score alone |
-| `verify` | no | Audits and scores settled by one consensus; closes `feature` and `bugfix` |
+| `verify` | no | A security audit, the attack and two scorers settled by one consensus; closes `feature` and `bugfix` |
+| `attack` | no | Tries to break a change by running it and judges its structure; a fragment of `verify` and `review` |
 | `security-audit` | no | Security, dependency and secrets audits of a repository or a range |
 | `release` | no | Release readiness, blockers, proposed version and draft notes |
 | `docs` | yes | Find docs that drifted from the code, fix them, and re-audit |
@@ -101,7 +102,7 @@ If the same step is interrupted twice, or Orca refuses a retry, stop and report 
 The target is the project profile's target score (90 when it names none).
 The range to score is the run branch's base to its head.
 
-1. **Measure.** Create and run the steps of the pipeline the goal names in `measure` (`verify` for `feature` and `bugfix`). The first round keeps the step names as they are; later rounds add the round number (`score-a-1`, `audit-bugs-1`).
+1. **Measure.** Create and run the steps of the pipeline the goal names in `measure` (`verify` for `feature` and `bugfix`). The first round keeps the step names as they are; later rounds add the round number (`score-a-1`, `attack-behavior-1`).
 2. **Stop** when any of these is true, and say which:
    - the score reached the target and `mustFix` is empty;
    - the last fix round raised the score by fewer than `plateau` points;
@@ -109,7 +110,7 @@ The range to score is the run branch's base to its head.
    - a step failed or the consensus brought no `quality-score` block.
 3. **Fix.** Otherwise create one `fix-<n>` Task with the `goal.fix` role. Its work order is the `mustFix` and `gaps` of the last consensus, pasted in, and nothing else. Then measure again.
 
-Scorers and auditors never see an earlier score or an earlier report: a new round's steps get only the rubric, the brief and the range.
+Scorers, auditors and the attack steps never see an earlier score or an earlier report: a new round's steps get only the rubric, the brief and the range.
 A loop that stops below the target is not a failure: report the last score and what is still missing.
 
 ## What each step's spec carries
@@ -118,7 +119,7 @@ A loop that stops below the target is not a failure: report the last score and w
 
 1. One line: which step it is, of which pipeline and which run.
 2. The full content of `roles/<role>.md`, and the step's `focus` if it has one.
-3. If the role scores or audits, the full content of `rubric.md`. For the profiler, the profile template.
+3. If the role scores, audits or attacks, the full content of `rubric.md`. For the profiler, the profile template.
 4. The full brief. For a fixer, its work order.
 5. The range to work on.
 6. The reports it may read (the step's `reports`), by path inside the workspace, and no others.

@@ -1,22 +1,15 @@
-# Checks a change the way a reviewer would: three focused audits and two independent
-# scorers, settled by one consensus that confirms the audits' findings. Read-only.
+# Checks a change the way a reviewer would: a security audit, the attack and two
+# independent scorers, settled by one consensus that confirms the findings. Read-only.
 # The fragment that closes feature and bugfix.
 name: verify
-description: Three audits and two scorers, settled by a consensus that confirms the audits
+description: A security audit, the attack and two scorers, settled by a consensus that confirms the findings
 writes: false
 steps:
-  - name: audit-bugs
-    role: auditor
-    focus: bugs
-    tier: strong
   - name: audit-security
     role: auditor
     focus: security
     tier: fast
-  - name: audit-patterns
-    role: auditor
-    focus: patterns
-    tier: fast
+  - use: attack           # attack-behavior, attack-structure
   - name: score-a
     role: scorer
     tier: strong
@@ -26,5 +19,5 @@ steps:
   - name: score-report
     role: consensus
     tier: strong
-    deps: [audit-bugs, audit-security, audit-patterns, score-a, score-b]
-    reports: [audit-bugs, audit-security, audit-patterns, score-a, score-b]
+    deps: [audit-security, attack-behavior, attack-structure, score-a, score-b]
+    reports: [audit-security, attack-behavior, attack-structure, score-a, score-b]

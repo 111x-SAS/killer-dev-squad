@@ -351,7 +351,7 @@ footer p + p { margin-block-start: 0.5rem; }
 
 <section aria-labelledby="pipes-title">
   <div class="wrap">
-    <h2 id="pipes-title">Eleven pipelines</h2>
+    <h2 id="pipes-title">Twelve pipelines</h2>
     <p class="lede">A pipeline is a short list of steps. Each step runs in its own session and its own git worktree, and ends in a report.</p>
 
     <ul class="pipes">
@@ -361,9 +361,10 @@ footer p + p { margin-block-start: 0.5rem; }
       <li><code>bugfix</code><span class="kind">writes</span><p>Reproduces a bug with a failing test, fixes it, then scores the fix.</p></li>
       <li><code>docs</code><span class="kind">writes</span><p>Finds docs that drifted from the code, fixes them, and audits again.</p></li>
       <li><code>docs-audit</code><span class="kind">reads</span><p>Lists the docs that drifted from the code, without changing them.</p></li>
-      <li><code>review</code><span class="kind">reads</span><p>Three focused audits and an independent score, on one page.</p></li>
+      <li><code>review</code><span class="kind">reads</span><p>A security audit, the attack and an independent score, on one page.</p></li>
       <li><code>measure</code><span class="kind">reads</span><p>The score alone: two scorers and a verified consensus.</p></li>
-      <li><code>verify</code><span class="kind">reads</span><p>Three audits and two scorers settled by one consensus. It closes every build and every fix.</p></li>
+      <li><code>verify</code><span class="kind">reads</span><p>A security audit, the attack and two scorers settled by one consensus. It closes every build and every fix.</p></li>
+      <li><code>attack</code><span class="kind">reads</span><p>Tries to break a change by running it and judges its structure. Part of <code>verify</code> and <code>review</code>.</p></li>
       <li><code>security-audit</code><span class="kind">reads</span><p>Security, dependency and secrets audits of a repository.</p></li>
       <li><code>release</code><span class="kind">reads</span><p>Release readiness, blockers, proposed version and draft notes.</p></li>
     </ul>

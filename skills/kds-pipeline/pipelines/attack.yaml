@@ -1,0 +1,13 @@
+# Attacks a change from two sides: one worker tries to break it by running it,
+# another judges whether it left the code simpler or more tangled. Read-only.
+# A fragment of verify and review: its findings are confirmed by the step that reads them.
+name: attack
+description: An adversary that must prove each failure with a run, and a critic of the change's structure
+writes: false
+steps:
+  - name: attack-behavior
+    role: adversary
+    tier: strong
+  - name: attack-structure
+    role: structure-critic
+    tier: fast

@@ -26,7 +26,7 @@ cat "$here/roles/$role.md"
 [ -z "$focus" ] || printf '\nYour focus: **%s**.\n' "$focus"
 
 case $role in
-  scorer | consensus | auditor) printf '\n---\n\n'; cat "$here/rubric.md" ;;
+  scorer | consensus | auditor | adversary | structure-critic) printf '\n---\n\n'; cat "$here/rubric.md" ;;
   profiler) printf '\n---\n\n# Profile template\n\n'; cat "$here/project-template.md" ;;
 esac
 

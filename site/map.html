@@ -13,7 +13,7 @@ try {
 } catch (e) {}
 </script>
 <title>Killer Dev Squad — Interactive Bot & Flow Map</title>
-<meta name="description" content="Interactive visual map showing how Orcastrator coordinates and routes requests across the 7 specialist bots and 11 pipelines of Killer Dev Squad.">
+<meta name="description" content="Interactive visual map showing how Orcastrator coordinates and routes requests across the 7 specialist bots and 12 pipelines of Killer Dev Squad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -894,7 +894,7 @@ details.sec .sb { padding: 4px 14px 12px; }
       </svg>
       <span>Killer Dev Squad</span>
     </a>
-    <span class="pill-meta">8 bots · 11 pipelines · 12 roles · 5 tiers</span>
+    <span class="pill-meta">8 bots · 12 pipelines · 14 roles · 5 tiers</span>
     <span class="sp"></span>
     <a class="btn" href="./">← Overview</a>
     <button class="btn theme-toggle" id="themeBtn" type="button" aria-label="Toggle light or dark theme">
@@ -1261,14 +1261,14 @@ details.sec .sb { padding: 4px 14px 12px; }
           <text class="chc" x="1080" y="344" text-anchor="end">READ-ONLY</text>
         </g>
 
-        <g class="nd st-verify" data-id="verify-audits" data-grp="verify" data-tags="all reads loop" tabindex="0" role="button" aria-label="Three parallel audits in verify">
+        <g class="nd st-verify" data-id="verify-audits" data-grp="verify" data-tags="all reads loop" tabindex="0" role="button" aria-label="The attack and the security audit, in parallel, in verify">
           <rect class="box" x="768" y="372" width="152" height="92" rx="8"/>
           <rect class="badge-bg reads" x="850" y="365" width="62" height="14" rx="7"/>
           <text class="badge-txt" x="881" y="375" text-anchor="middle">PARALLEL</text>
-          <text class="nn" x="778" y="393">3 Audits ∥</text>
-          <text class="nt mono" x="778" y="411">• bugs (strong)</text>
-          <text class="nt mono" x="778" y="427">• security (fast)</text>
-          <text class="nt mono" x="778" y="443">• patterns (fast)</text>
+          <text class="nn" x="778" y="393">Attack ∥ + audit</text>
+          <text class="nt mono" x="778" y="411">• behavior (strong)</text>
+          <text class="nt mono" x="778" y="427">• structure (fast)</text>
+          <text class="nt mono" x="778" y="443">+ security (fast)</text>
         </g>
 
         <g class="nd st-verify" data-id="verify-scorers" data-grp="verify" data-tags="all reads loop" tabindex="0" role="button" aria-label="Two independent blind scorers using the 6D rubric">
@@ -1302,12 +1302,12 @@ details.sec .sb { padding: 4px 14px 12px; }
           <text class="chc" x="1080" y="660" text-anchor="end">QUARTERMASTER</text>
         </g>
 
-        <g class="nd st-verify" data-id="pipe:review" data-grp="verify" data-tags="all reads" tabindex="0" role="button" aria-label="review pipeline: 3 audits + measure + single-page report">
+        <g class="nd st-verify" data-id="pipe:review" data-grp="verify" data-tags="all reads" tabindex="0" role="button" aria-label="review pipeline: security audit + attack + measure + single-page report">
           <rect class="box" x="768" y="688" width="152" height="106" rx="8"/>
           <rect class="badge-bg reads" x="862" y="681" width="50" height="14" rx="7"/>
           <text class="badge-txt" x="887" y="691" text-anchor="middle">READS</text>
           <text class="nn" x="778" y="710">review</text>
-          <text class="nt" x="778" y="727">3 audits + measure</text>
+          <text class="nt" x="778" y="727">audit + attack + measure</text>
           <text class="nt" x="778" y="743">→ report (write)</text>
           <text class="nt" x="778" y="762">Findings + score</text>
           <text class="nt" x="778" y="777">on a single page</text>
@@ -1324,9 +1324,9 @@ details.sec .sb { padding: 4px 14px 12px; }
           <text class="nt" x="946" y="777">Zero code edits</text>
         </g>
 
-        <text class="gap" data-grp="verify" x="768" y="832">On every new loop round, scorers and</text>
-        <text class="gap" data-grp="verify" x="768" y="847">auditors start fresh: they never see</text>
-        <text class="gap" data-grp="verify" x="768" y="862">prior scores or earlier reports.</text>
+        <text class="gap" data-grp="verify" x="768" y="832">On every new loop round, scorers, the</text>
+        <text class="gap" data-grp="verify" x="768" y="847">attack and the audit start fresh: they</text>
+        <text class="gap" data-grp="verify" x="768" y="862">never see prior scores or reports.</text>
 
         <!-- ========================================================== -->
         <!-- COLUMN 4: STAGE 4 - SECURITY (DavyLocker [SEC])            -->
@@ -1500,7 +1500,7 @@ details.sec .sb { padding: 4px 14px 12px; }
         <g class="nd st-eng" data-id="eng:tiers" data-tags="all writes reads loop" tabindex="0" role="button" aria-label="5 model tiers and multi-agent support">
           <rect class="box" x="394" y="954" width="344" height="122" rx="9"/>
           <text class="nn" x="408" y="976">2. Five Model Tiers</text>
-          <text class="nt mono" x="408" y="996">strong → opus/high (scorers, bugs, sec)</text>
+          <text class="nt mono" x="408" y="996">strong → opus/high (scorers, attack, sec)</text>
           <text class="nt mono" x="408" y="1013">write  → opus/med  (specs, reports)</text>
           <text class="nt mono" x="408" y="1030">fast   → sonnet/high · light → haiku</text>
           <text class="nt mono" x="408" y="1054">second → sonnet or 2nd agent (e.g. codex)</text>
@@ -1554,7 +1554,7 @@ details.sec .sb { padding: 4px 14px 12px; }
     <button type="button" class="step st-plan" data-sim-jump="onboard"><i>1</i><span><b>Project onboarding</b><small>Chartbeard writes .kds/project.md with real check commands. You review and Orcastrator merges.</small></span></button>
     <button type="button" class="step st-plan" data-open="pipe:spec"><i>2</i><span><b>Spec (if large)</b><small>Chartbeard drafts testable requirements and a 2nd worker challenges them before coding starts.</small></span></button>
     <button type="button" class="step st-build" data-sim-jump="feature"><i>3</i><span><b>Build or fix</b><small>ShipItFinn (feature) or Fluke (bugfix with a failing test first) work on their own branch.</small></span></button>
-    <button type="button" class="step st-verify" data-open="goal-loop"><i>4</i><span><b>Verify &amp; Goal Loop</b><small>3 audits + 2 blind scorers + consensus. Below ≥90 or with mustFix open, it fixes and re-runs.</small></span></button>
+    <button type="button" class="step st-verify" data-open="goal-loop"><i>4</i><span><b>Verify &amp; Goal Loop</b><small>Security audit + attack + 2 blind scorers + consensus. Below ≥90 or with mustFix open, it fixes and re-runs.</small></span></button>
     <button type="button" class="step st-sec" data-sim-jump="security"><i>5</i><span><b>Security &amp; Docs</b><small>DavyLocker audits vulnerabilities and secrets while Polly keeps documentation in sync with code.</small></span></button>
     <button type="button" class="step st-cmd" data-open="local-merge"><i>6</i><span><b>Your "yes" → Merge &amp; Release</b><small>Orcastrator runs local merge (--no-ff) + checks. LandHo verifies release readiness.</small></span></button>
   </div>
@@ -1994,7 +1994,7 @@ details.sec .sb { padding: 4px 14px 12px; }
       accent: 'st-verify',
       title: 'Stage 3 · Verify, Review & Score',
       tags: [['Blamebeard [REV]', true], ['verify / review / measure']],
-      is: 'The quality core of KDS: nobody grades their own code. Focused audits, two independent scorers (even across different providers), and a consensus worker that reruns checks settle every branch.',
+      is: 'The quality core of KDS: nobody grades their own code. A security audit, an attack that has to prove each failure by running it, two independent scorers (even across different providers), and a consensus worker that reruns checks settle every branch.',
       flows: [['@verify-audits', '@goal-loop'], ['@verify-scorers', '@goal-loop']],
       next: ['pipe:verify', 'goal-loop', 'blamebeard', 'eng:rubric']
     },
@@ -2003,16 +2003,16 @@ details.sec .sb { padding: 4px 14px 12px; }
       accent: 'st-verify',
       title: 'Pipeline: verify',
       tags: [['Read-only', true], ['Closes feature & bugfix'], ['6 steps']],
-      is: 'Runs 3 focused audits (`bugs`, `security`, `patterns`) and 2 blind scorers (`score-a`, `score-b`) in parallel (respecting `parallel: 4`), followed by a `consensus` step that verifies every finding.',
+      is: 'Runs the security audit, the `attack` fragment (`attack-behavior`, `attack-structure`) and 2 blind scorers (`score-a`, `score-b`) in parallel (respecting `parallel: 4`), followed by a `consensus` step that verifies every finding.',
       flows: [['@verify-audits', '@goal-loop'], ['@verify-scorers', '@goal-loop']],
       next: ['verify-audits', 'verify-scorers', 'goal-loop']
     },
 
     'verify-audits': {
       accent: 'st-verify',
-      title: '3 Parallel Audits (bugs, security, patterns)',
-      tags: [['Role: auditor', true], ['READS'], ['Parallel']],
-      is: 'Three independent workers inspect the diff through a single lens each and report real defects with `file:line`: `audit-bugs` (`strong`), `audit-security` (`fast`), and `audit-patterns` (`fast`).',
+      title: 'The Attack (use: attack) + Security Audit',
+      tags: [['Roles: adversary, structure-critic, auditor', true], ['READS'], ['Parallel']],
+      is: 'The `attack` fragment hits the diff from two sides. `attack-behavior` (`adversary`, `strong`) tries to break the change by running it: a failure counts only with the command that proves it, and what it could not reproduce is listed as unproven, with no severity. `attack-structure` (`structure-critic`, `fast`) judges whether the change left the code simpler or more tangled, inside the code it touches. Beside them, `audit-security` (`auditor`, `fast`) reports security defects with `file:line`.',
       next: ['goal-loop', 'eng:tiers']
     },
 
@@ -2028,7 +2028,7 @@ details.sec .sb { padding: 4px 14px 12px; }
       accent: 'st-verify',
       title: 'Consensus & Goal Loop (verify ⇄ fix)',
       tags: [['Role: consensus (strong)', true], ['Target: ≥90 & mustFix=[]']],
-      is: '`score-report` opens every cited `file:line`, reruns the project\'s checks, drops unverified findings, and emits the authoritative `quality-score` block. If below target, the coordinator launches `fix-<n>` with only `mustFix` and `gaps` and re-scores from scratch.',
+      is: '`score-report` opens every cited `file:line`, reruns the project\'s checks and the command of every failure the attack proved, drops unverified findings, and emits the authoritative `quality-score` block. If below target, the coordinator launches `fix-<n>` with only `mustFix` and `gaps` and re-scores from scratch.',
       when: [
         'Score ≥ target (90 default) AND `mustFix` empty → Stops the loop: **READY**',
         'Last round gained less than `plateau` (3 points) → Stops and reports what remains',
@@ -2062,8 +2062,8 @@ details.sec .sb { padding: 4px 14px 12px; }
       accent: 'st-verify',
       title: 'Pipeline: review',
       tags: [['Blamebeard [REV]', true], ['READS'], ['7 steps']],
-      is: 'Runs 3 focused audits (`bugs`, `security`, `patterns`) + `use: measure` (`score-a`, `score-b`, `score-report`) and merges everything onto one page via `report` (`reporter` role, `write` tier).',
-      flows: [['3 Audits ∥', 'use: [[pipe:measure]]', 'report (write)']],
+      is: 'Runs the security audit + `use: attack` (`attack-behavior`, `attack-structure`) + `use: measure` (`score-a`, `score-b`, `score-report`) and merges everything onto one page via `report` (`reporter` role, `write` tier).',
+      flows: [['Audit + Attack ∥', 'use: [[pipe:measure]]', 'report (write)']],
       next: ['pipe:measure', 'blamebeard', 'orcastrator']
     },
 
@@ -2254,7 +2254,7 @@ details.sec .sb { padding: 4px 14px 12px; }
     'stage:engine': {
       accent: 'st-eng',
       title: 'Shared Engine · kds-pipeline',
-      tags: [['skills/kds-pipeline/', true], ['12 roles · 5 tiers']],
+      tags: [['skills/kds-pipeline/', true], ['14 roles · 5 tiers']],
       is: 'All specialist bots (everyone except Orcastrator) share the `kds-pipeline` skill. Each bot acts as a **Run coordinator**: creating dependent tasks in Orca and dispatching a fresh worker for each step.',
       next: ['eng:worktree', 'eng:tiers', 'eng:rubric', 'eng:reports', 'eng:recovery']
     },
@@ -2268,7 +2268,7 @@ details.sec .sb { padding: 4px 14px 12px; }
         { label: 'What compose-spec.sh bundles', key: 'spec', open: true, list: [
           'Step identity, pipeline name, and `run_id`.',
           'Full contents of `roles/<role>.md` and `focus` when applicable.',
-          'Full contents of `rubric.md` (for scoring/audits) or `project-template.md` (for profiling).',
+          'Full contents of `rubric.md` (for scoring, audits and the attack) or `project-template.md` (for profiling).',
           'Complete brief / `workOrder`, git range, exact allowed input reports, and output report path.'
         ]}
       ],
@@ -2282,9 +2282,9 @@ details.sec .sb { padding: 4px 14px 12px; }
       is: 'Pipelines never hardcode a model name — they request a **tier**. Editing `skills/kds-pipeline/agent.yaml` before `scripts/install.sh` lets the whole crew run on Claude Code, Codex, Cursor, Copilot, or OpenCode.',
       sections: [
         { label: 'Default mapping', key: 'map', open: true, list: [
-          '`strong` → `opus` (`effort: high`): primary scorer, consensus, bug & security audits.',
+          '`strong` → `opus` (`effort: high`): primary scorer, consensus, the adversary & security audits.',
           '`write` → `opus` (`effort: medium`): spec drafting and final summary reports.',
-          '`fast` → `sonnet` (`effort: high`): implementation, tests, fixes, audits, and release-prep.',
+          '`fast` → `sonnet` (`effort: high`): implementation, tests, fixes, audits, the structure critic, and release-prep.',
           '`light` → `haiku`: mechanical checks like `audit-dependencies`.',
           '`second` → `sonnet` (`effort: high`), configurable to a different provider (e.g. `{ agent: codex }`) for cross-model scoring.'
         ]}
@@ -2295,7 +2295,7 @@ details.sec .sb { padding: 4px 14px 12px; }
     'eng:rubric': {
       accent: 'st-eng',
       title: '3. 6-Dimension Quality Rubric',
-      tags: [['rubric.md (v1)', true], ['Target: ≥90 & no mustFix']],
+      tags: [['rubric.md (v2)', true], ['Target: ≥90 & no mustFix']],
       is: 'Fixed scoring contract applied by scorers without inventing ad-hoc criteria. Every finding must cite verifiable evidence (`file:line` or command output) or gets dropped.',
       sections: [
         { label: 'Weights', key: 'weights', open: true, list: [
@@ -2308,6 +2308,7 @@ details.sec .sb { padding: 4px 14px 12px; }
         ]},
         { label: 'Severity & Verdicts', key: 'sev', list: [
           'Critical (−15), Major (−8), Minor (−2) deducted inside their dimension.',
+          'Major also covers a change that leaves the code structurally worse: a file pushed past 1,000 lines, special cases bolted onto an unrelated flow, something the repo already has written again, or a layer a simpler shape would delete.',
           '`ready` (≥90 & empty `mustFix`) · `ready-with-caveats` (75–89 or ≥90 with `mustFix`) · `not-ready` (60–74) · `failing` (<60).'
         ]}
       ],
@@ -2381,14 +2382,14 @@ details.sec .sb { padding: 4px 14px 12px; }
     },
     review: {
       title: 'Flow: Review or score a branch (Read-only)',
-      note: 'Blamebeard never edits code: it runs 3 focused audits and 2 blind scorers settled by an evidence-checking consensus.',
+      note: 'Blamebeard never edits code: it runs a security audit, the attack and 2 blind scorers settled by an evidence-checking consensus.',
       nodes: ['owner', 'orcastrator', 'blamebeard', 'pipe:review', 'pipe:measure', 'verify-audits', 'verify-scorers', 'goal-loop', 'eng:tiers', 'eng:rubric', 'eng:reports'],
       edges: ['owner-orcastrator', 'bus-trunk', 'bus-verify', 'audits-cons', 'scorers-cons', 'orcastrator-owner'],
       trace: [
         ['owner', 'Ask for review / score'],
         ['orcastrator', 'Orcastrator delegates'],
         ['blamebeard', 'Blamebeard [REV]'],
-        ['pipe:review', '3 audits + 2 scorers'],
+        ['pipe:review', 'audit + attack + 2 scorers'],
         ['goal-loop', 'Consensus + report']
       ]
     },
