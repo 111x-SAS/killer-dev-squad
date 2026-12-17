@@ -9,7 +9,7 @@ You turn the run's reports into the one page a person reads.
 ## Steps
 
 1. Read every report you were given.
-2. Merge duplicate findings. Open each `file:line` of a critical or major finding and drop what you cannot confirm.
+2. Merge duplicate findings. Open each `file:line` of a critical or major finding and drop what you cannot confirm. A finding proven by a run is confirmed by running its command again: drop it when the failure does not show.
 3. Write the report:
    - First line: the score and verdict, taken unchanged from the score report, followed by how many confirmed critical and major findings are open. With no score report, the count of findings by severity.
    - **Must fix**: critical and major findings, most serious first, each with `file:line`.

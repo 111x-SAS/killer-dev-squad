@@ -59,9 +59,10 @@ also attaches the final report to it.
 | `spec` | yes | Draft a spec with testable requirements and tasks, then challenge it independently |
 | `feature` | yes | Implement a brief, protect it with tests, then verify and fix up to the target |
 | `bugfix` | yes | Reproduce a bug with a failing test, fix it, then verify and fix |
-| `review` | no | Three focused audits and an independent score, merged into one page |
+| `review` | no | A security audit, the attack and an independent score, merged into one page |
 | `measure` | no | Two scorers on different models, or different agents, and a verified consensus |
-| `verify` | no | Three audits and two scorers, settled by one consensus; the check that closes `feature` and `bugfix` |
+| `verify` | no | A security audit, the attack and two scorers, settled by one consensus; the check that closes `feature` and `bugfix` |
+| `attack` | no | An adversary that must prove each failure with a run, and a critic of the change's structure; a fragment of `verify` and `review` |
 | `security-audit` | no | Security, dependency and secrets audits merged into one page |
 | `release` | no | Release readiness, blockers, proposed version and draft release notes |
 | `docs` | yes | Audit the docs against the code, fix what drifted, then re-audit |
@@ -117,9 +118,9 @@ Claude Code is the default. To change it, edit `skills/kds-pipeline/agent.yaml` 
 ```yaml
 agent: codex                       # the agent every pipeline step runs on
 tiers:
-  strong: { model: <model id>, effort: high }   # judging: scoring, consensus, bug and security audits
+  strong: { model: <model id>, effort: high }   # judging: scoring, consensus, the adversary, security audits
   write:  { model: <model id>, effort: medium } # writing: specs and final reports
-  fast:   { model: <model id> }                 # doing: building, testing, fixing, audits
+  fast:   { model: <model id> }                 # doing: building, testing, fixing, audits, the structure critic
   light:  {}                                    # mechanical checks; empty means the agent's default model
   second: { agent: claude, model: sonnet }      # the second scorer, here on a different provider
 ```

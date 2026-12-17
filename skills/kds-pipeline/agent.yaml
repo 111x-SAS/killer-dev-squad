@@ -15,9 +15,9 @@ parallel: 4
 #   effort  reasoning effort for that model (low, medium, high, xhigh); needs `model`
 #   agent   an agent for this tier only; left out, `agent` above
 tiers:
-  strong: { model: opus, effort: high }     # judging: first scorer, consensus, bug and security audits
+  strong: { model: opus, effort: high }     # judging: first scorer, consensus, the adversary, security audits
   write:  { model: opus, effort: medium }   # writing: specs and final reports
-  fast:   { model: sonnet, effort: high }   # doing: building, testing, fixing, audits
+  fast:   { model: sonnet, effort: high }   # doing: building, testing, fixing, audits, the structure critic
   light:  { model: haiku }                  # mechanical checks: dependency and secrets scans
   second: { model: sonnet, effort: high }   # the second scorer
   # To have the two scorers come from different providers, put `second` on
