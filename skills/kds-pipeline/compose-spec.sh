@@ -57,7 +57,7 @@ echo
 
 case $role in
   scorer | consensus)
-    echo "You are done when that file exists and ends in a valid \`quality-score\` block. A check command that fails is evidence to report, not a failed task. In your worker_done pass the report path with --report-path and put in the body the full \`quality-score\` block, fenced, and one line saying whether the score meets the profile target score." ;;
+    echo "You are done when that file exists and ends in a valid \`quality-score\` block. A check command that fails is evidence to report, not a failed task. In your worker_done pass the report path with --report-path and put in the body the full \`quality-score\` block, fenced, and one line saying whether the score meets the target score (the brief's when it names one, otherwise the profile's)." ;;
   implementer | test-engineer | reproducer | fixer | profiler | spec-writer)
     echo "You are done when that file exists and your commit is on the branch. In your worker_done pass the report path with --report-path and put in the body: the commit hash, the branch, and everything your coordinator must pass on to the owner (open questions, what you left out and why). Your coordinator cannot open the report." ;;
   *)

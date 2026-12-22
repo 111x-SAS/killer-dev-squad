@@ -99,7 +99,7 @@ If the same step is interrupted twice, or Orca refuses a retry, stop and report 
 
 ## The goal loop
 
-The target is the project profile's target score (90 when it names none).
+The target is the brief's target score when the brief names one, otherwise the project profile's (90 when it names none).
 The range to score is the run branch's base to its head.
 
 1. **Measure.** Create and run the steps of the pipeline the goal names in `measure` (`verify` for `feature` and `bugfix`). The first round keeps the step names as they are; later rounds add the round number (`score-a-1`, `attack-behavior-1`).
@@ -112,6 +112,8 @@ The range to score is the run branch's base to its head.
 
 Scorers, auditors and the attack steps never see an earlier score or an earlier report: a new round's steps get only the rubric, the brief and the range.
 A loop that stops below the target is not a failure: report the last score and what is still missing.
+
+`feature` and `bugfix` always close with their `measure` pipeline, `verify`: no lighter score replaces it, whatever a spend rule says. A short re-score with one scorer is only for a branch that `verify` already scored and that was then rebased without conflicts.
 
 ## What each step's spec carries
 
