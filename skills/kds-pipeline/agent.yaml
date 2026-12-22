@@ -12,7 +12,7 @@ parallel: 4
 
 # A tier is what a pipeline step asks for. Each tier may set:
 #   model   one of its agent's model ids; left out, the agent's default model
-#   effort  reasoning effort for that model (low, medium, high, xhigh); needs `model`
+#   effort  reasoning effort for that model (low, medium, high, xhigh, max); needs `model`
 #   agent   an agent for this tier only; left out, `agent` above
 tiers:
   strong: { model: opus, effort: high }     # judging: first scorer, consensus, the adversary, security audits
