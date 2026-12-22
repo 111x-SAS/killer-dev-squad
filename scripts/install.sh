@@ -76,6 +76,7 @@ for bot in "$@"; do
   fi
   echo "installed $bot"
   # A running bot session keeps the soul and skill it started with until told to reread them.
+  # Sent as a handoff: Orca documents that status mail never wakes a bot.
   name="$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\(.*\)",*[[:space:]]*$/\1/p' "$dst/bot.json" | head -1)"
   # The model and effort the bot itself runs on, when crew.yaml names them.
   set -- $(awk -v want="$name" '
@@ -86,6 +87,6 @@ for bot in "$@"; do
       printf '  could not set %s; run: %s bot set --bot "%s" %s\n' "$name" "$orca_cli" "$name" "$*"
   fi
   note="Your SOUL.md and skills/kds-pipeline/SKILL.md were just reinstalled from the Killer Dev Squad repository. Read both again now and follow them from here on."
-  "$orca_cli" orchestration send --to "bot:$name" --type status --subject "Your soul and pipeline skill changed" --body "$note" >/dev/null 2>&1 ||
-    printf '  could not tell %s; run this from a terminal inside Orca:\n  %s orchestration send --to "bot:%s" --type status --subject "Your soul and pipeline skill changed" --body "%s"\n' "$name" "$orca_cli" "$name" "$note"
+  "$orca_cli" orchestration send --to "bot:$name" --type handoff --subject "Your soul and pipeline skill changed" --body "$note" >/dev/null 2>&1 ||
+    printf '  could not tell %s; run this from a terminal inside Orca:\n  %s orchestration send --to "bot:%s" --type handoff --subject "Your soul and pipeline skill changed" --body "%s"\n' "$name" "$orca_cli" "$name" "$note"
 done
