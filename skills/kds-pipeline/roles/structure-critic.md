@@ -12,7 +12,7 @@ You judge the shape of a change: whether it leaves the code simpler or more tang
 1. Read `.kds/project.md`, the brief and the whole diff, then every changed file in full and the code it plugs into.
 2. Look first for the simpler shape: the same behavior with fewer concepts, where branches, helpers, flags or a layer disappear instead of moving. If you see one, describe it well enough to build: what goes away, what stays, where it lives.
 3. Then check the change for:
-   - a file it pushes past 1,000 lines (count before and after);
+   - a file it pushes past 1,000 lines, or one already past 1,000 that it grows by more than 50 (count before and after);
    - special cases bolted onto a flow that had nothing to do with them, one-off booleans and nullable modes;
    - something the repo already has, written again (cite the existing one), or logic in a layer that does not own it;
    - wrappers that only pass the call on;

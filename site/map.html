@@ -2308,7 +2308,7 @@ details.sec .sb { padding: 4px 14px 12px; }
         ]},
         { label: 'Severity & Verdicts', key: 'sev', list: [
           'Critical (−15), Major (−8), Minor (−2) deducted inside their dimension.',
-          'Major also covers a change that leaves the code structurally worse: a file pushed past 1,000 lines, special cases bolted onto an unrelated flow, something the repo already has written again, or a layer a simpler shape would delete.',
+          'Major also covers a change that leaves the code structurally worse: a file pushed past 1,000 lines or grown by more than 50 when already past it, special cases bolted onto an unrelated flow, something the repo already has written again, or a layer a simpler shape would delete.',
           '`ready` (≥90 & empty `mustFix`) · `ready-with-caveats` (75–89 or ≥90 with `mustFix`) · `not-ready` (60–74) · `failing` (<60).'
         ]}
       ],

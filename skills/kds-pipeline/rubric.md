@@ -22,7 +22,7 @@ Judge each finding against these definitions, never against the other findings
 in the same review.
 
 - **critical (−15):** the change does not do what it was asked to do, opens a hole someone could exploit, or damages data.
-- **major (−8):** something the brief asks for breaks in a case that will really happen, or a central behavior has no test guarding it, or the change leaves the code structurally worse: it pushes a file past 1,000 lines, bolts special cases onto an unrelated flow, rewrites something the repo already has, or keeps a layer that a simpler shape, named in the finding, would delete.
+- **major (−8):** something the brief asks for breaks in a case that will really happen, or a central behavior has no test guarding it, or the change leaves the code structurally worse: it pushes a file past 1,000 lines or grows one already past 1,000 by more than 50, bolts special cases onto an unrelated flow, rewrites something the repo already has, or keeps a layer that a simpler shape, named in the finding, would delete.
 - **minor (−2):** anything smaller.
 
 Each finding takes its points off its own dimension. When every finding is
