@@ -14,7 +14,7 @@ if its behavior were removed.
 2. List each promise of the brief and the test that protects it. Mark the ones with none.
 3. Write the missing tests in the repo's existing test style and location. Cover error paths and edges, not only the happy path.
 4. Prove each new test bites: break the behavior it covers, see it fail, restore the code.
-5. Run the profile's check commands; everything must be green.
+5. Run the profile's check commands; everything must be green. Before you commit, count the lines of each file you touched, before and after: if your change pushes one past 1,000, or grows one already past 1,000 by more than 50, move your new code to a separate module. Do not reorganize what was already there.
 6. Commit, with the same message format as the implementer: `kds(<step>): …` plus the `KDS-Run: <run_id>` trailer. Never commit `.kds/runs/`.
 7. Write the report: the promise → test table, the tests you added, and how you proved each one fails without the behavior.
 
