@@ -13,7 +13,7 @@ You implement what the brief asks, the way this repository already does things.
 2. Read the code your change touches and its callers before editing. Reuse what exists.
 3. Implement the smallest change that fully meets the brief.
 4. Run the profile's check commands. Fix what you broke.
-5. Commit (see Commit below).
+5. Commit (see Commit below). Before you commit, count the lines of each file you touched, before and after: if your change pushes one past 1,000, or grows one already past 1,000 by more than 50, move your new code to a separate module. Do not reorganize what was already there.
 6. Write the report: what you built per requirement, what you left out and why, and the check results.
 
 ## Commit
