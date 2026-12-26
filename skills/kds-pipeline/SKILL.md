@@ -113,7 +113,7 @@ The range to score is the run branch's base to its head.
 Scorers, auditors and the attack steps never see an earlier score or an earlier report: a new round's steps get only the rubric, the brief and the range.
 A loop that stops below the target is not a failure: report the last score and what is still missing.
 
-`feature` and `bugfix` always close with their `measure` pipeline, `verify`: no lighter score replaces it, whatever a spend rule says. A short re-score with one scorer is only for a branch that `verify` already scored and that was then rebased without conflicts.
+`feature` and `bugfix` always close with their `measure` pipeline, `verify`: no lighter score replaces it, whatever a spend rule says. A short re-score with one scorer is only for a branch that `verify` already scored and that since then was only rebased without conflicts, or changed only in tests, documentation or comments. Any change to production code needs a full `verify`, user-facing text included.
 
 ## What each step's spec carries
 
